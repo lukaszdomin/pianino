@@ -663,6 +663,7 @@ async def library_tests(page, check):
     lv = await page.eval_on_selector_all('#lib .song .lvl', 'els => els.map(e => e.textContent)')
     check(len(lv) == 4 and set(lv) == {'Trudne'}, 'filtr poziomu „Trudne” ' + str(lv))
     await page.click('#libLvlSeg >> text=Wszystkie')
+    await library_view_tests(page, check)
 
     # Edytuj → Usuń (tylko pobrane)
     await page.click('#libEdit')
@@ -679,6 +680,91 @@ async def library_tests(page, check):
     await page.evaluate("userSongs.length = 0; saveUser(); renderLib()")
     check(await page.eval_on_selector_all('#lib .song.builtin', 'e => e.length') == 6 and 'katalog' in (await page.text_content('#lib')).lower()
           and not await page.is_visible('#libEdit'), 'pusta lista: wbudowane, podpowiedź o katalogu, bez „Edytuj”')
+
+
+async def library_view_tests(page, check):
+    """Lista / kafelki, układ według wykonawców i tytułów, pasek liter, ulubione."""
+    # widok: domyślnie lista (wąskie wiersze), przełącznik na kafelki i z powrotem
+    check(await page.evaluate("document.querySelector('#lib').classList.contains('list')"), 'domyślnie widok „Lista”')
+    hl = await page.evaluate("document.querySelector('#lib .song').getBoundingClientRect().height")
+    vis = await page.evaluate("""() => { const sc = document.querySelector('#home').getBoundingClientRect();
+        return [...document.querySelectorAll('#lib .song')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= sc.top && b.bottom <= sc.bottom; }).length; }""")
+    check(hl <= 70 and vis >= 14, 'lista: wiersz %d px, widać %d utworów (kafelków było 8+)' % (hl, vis))
+    await page.click('#libViewSeg button[data-view=grid]')
+    check(not await page.evaluate("document.querySelector('#lib').classList.contains('list')") and
+          await page.evaluate("document.querySelector('#lib .song').getBoundingClientRect().height") > 150 and
+          await page.evaluate("JSON.parse(localStorage.getItem('sk_settings')).libView") == 'grid', 'przełącznik na kafelki (zapamiętany)')
+    await page.click('#libViewSeg button[data-view=list]')
+    check(not await page.is_visible('#libIdx'), 'układ „Najnowsze” bez paska liter')
+
+    # według wykonawców: sekcje na literę, wykonawca z kilkoma utworami ma podtytuł
+    await page.evaluate("""() => { const abba = userSongs.find(u => u.title === 'ABBA – Dancing Queen');
+        addUserSong(cache[abba.id] ? songBuf[abba.id] : songBuf[abba.id], 'ABBA – Mamma Mia', 'lakh:x/mm');
+        addUserSong(songBuf[abba.id], 'The Beatles – Let It Be', 'lakh:x/lib'); }""")
+    await page.click('#libSortSeg >> text=Wykonawcy')
+    heads = await page.eval_on_selector_all('#lib .lhead', 'els => els.map(e => e.textContent)')
+    check(heads[0] == 'A' and heads[1] == 'B' and heads[-2].startswith('Bez wykonawcy') and heads[-1] == 'Wbudowane utwory',
+          'wykonawcy: litery, potem „Bez wykonawcy” i wbudowane ' + str(heads))
+    subs = await page.eval_on_selector_all('#lib .lsub', 'els => els.map(e => e.textContent)')
+    check(subs == ['ABBA 2 utwory'], 'podtytuł tylko dla wykonawcy z kilkoma utworami ' + str(subs))
+    a = await page.eval_on_selector_all('#lib .lsec >> nth=0 >> .song .tt', 'els => els.map(e => e.textContent)')
+    check(a == ['Dancing Queen', 'Mamma Mia'], 'ABBA razem, tytuły A–Z ' + str(a))
+    b = await page.eval_on_selector_all('#lib .lsec >> nth=1 >> .song .art', 'els => els.map(e => e.textContent)')
+    check(b == ['The Beatles'], '„The Beatles” pod literą B ' + str(b))
+    grp = await page.evaluate("""() => { const sec = [...document.querySelectorAll('#lib .lsec')].find(x => x.querySelector('.lhead').textContent === 'C');
+        return [...sec.querySelectorAll('.song .tt')].map(e => e.textContent); }""")
+    check('Chopin – Nocturne Op. 9 No. 2 in E-flat major' in grp and 'The Rhythm of the Night' in grp,
+          'wykonawca zgadnięty z „Chopin – …” (BitMidi), pełny tytuł zostaje na karcie ' + str(grp))
+    check(await page.evaluate("guessArtist('Für Elise full version')") == '' and await page.evaluate("guessArtist('Moja bardzo długa nazwa pliku - x')") == '',
+          'bez myślnika albo z długą nazwą – nie zgadujemy wykonawcy')
+    # pasek liter: widoczny, stuknięcie w literę przewija do sekcji
+    letters = await page.eval_on_selector_all('#libIdx b', 'els => els.map(e => e.textContent)')
+    check(await page.is_visible('#libIdx') and letters[:2] == ['A', 'B'] and '#' in letters and letters[-1] == '•', 'pasek liter ' + str(letters))
+    await page.evaluate("document.querySelector('#home').scrollTop = 0")
+    box = await page.evaluate("(() => { const r = [...document.querySelectorAll('#libIdx b')].find(x => x.textContent === 'D').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()")
+    await page.mouse.move(*box); await page.mouse.down(); await page.mouse.up()
+    top = await page.evaluate("""() => { const h = [...document.querySelectorAll('#lib .lhead')].find(x => x.dataset.letter === 'D');
+        return Math.round(h.parentNode.getBoundingClientRect().top - document.querySelector('#home').getBoundingClientRect().top); }""")
+    check(abs(top) <= 2 and await page.evaluate("document.querySelector('#home').scrollTop") > 0, 'stuknięcie w „D” przewija do sekcji D (%d px)' % top)
+    check(await page.evaluate("document.querySelector('#idxPop').textContent") == 'D', 'duża litera na środku przy przewijaniu')
+    # według tytułów
+    await page.click('#libSortSeg >> text=Tytuły A–Z')
+    t = await page.eval_on_selector_all('#lib .lsec >> nth=0 >> .song .tt', 'els => els.map(e => e.textContent)')
+    heads = await page.eval_on_selector_all('#lib .lhead', 'els => els.map(e => e.textContent)')
+    check(heads[0] == 'A' and t == ['Africa'] and heads[-1] == 'Wbudowane utwory', 'tytuły A–Z ' + str(heads))
+    check(await page.evaluate("[libLetter(libKey('2 Become 1')), libCmp(libKey('2 Become 1'), libKey('Zombie')), libLetter(libKey('Łzy'))]") == ['#', 1, 'L'],
+          'cyfry pod „#” na końcu, polskie litery jak łacińskie')
+    check(await page.evaluate("JSON.parse(localStorage.getItem('sk_settings')).libSort") == 'title', 'układ zapamiętany')
+    # szukanie działa razem z układem
+    await page.fill('#libQ', 'abba')
+    check(await page.eval_on_selector_all('#lib .song', 'e => e.length') == 2, 'szukanie w układzie A–Z')
+    await page.fill('#libQ', '')
+    await page.click('#libSortSeg >> text=Najnowsze')
+
+    # ulubione: gwiazdka na karcie, rząd na górze, otwieranie, zapamiętane, czyszczone przy usunięciu
+    check(not await page.is_visible('#favs'), 'bez ulubionych nie ma rzędu „Ulubione”')
+    await page.click('#lib .song:has-text("Mamma Mia") .fav')
+    await page.click('#lib .song:has-text("Panie Janie") .fav')
+    check(await page.evaluate("document.body.classList.contains('home')"), 'gwiazdka nie otwiera utworu')
+    favs = await page.eval_on_selector_all('#favs .favcard b', 'els => els.map(e => e.textContent)')
+    check(favs == ['Panie Janie', 'Mamma Mia'], 'rząd „Ulubione”: ostatnio dodane pierwsze ' + str(favs))
+    check(await page.eval_on_selector_all('#lib .fav.on', 'e => e.length') == 2, 'gwiazdki zapalone na kartach')
+    await page.click('#favs .favcard >> text=Panie Janie')
+    check(await page.evaluate("song && song.title === 'Panie Janie'"), 'stuknięcie w ulubiony otwiera utwór')
+    await go_home(page)
+    await page.click('#libLvlSeg >> text=Trudne')
+    favs = await page.eval_on_selector_all('#favs .favcard b', 'els => els.map(e => e.textContent)')
+    check(favs == [t for t in favs if t != 'Panie Janie'], 'rząd ulubionych słucha filtra poziomu ' + str(favs))
+    await page.click('#libLvlSeg >> text=Wszystkie')
+    await page.click('#lib .song:has-text("Panie Janie") .fav')
+    check(await page.eval_on_selector_all('#favs .favcard', 'e => e.length') == 1, 'drugie stuknięcie usuwa z ulubionych')
+    mm = await page.evaluate("userSongs.find(u => u.title === 'ABBA – Mamma Mia').id")
+    check(await page.evaluate("!!JSON.parse(localStorage.getItem('sk_settings')).fav[%r]" % mm), 'ulubione zapamiętane')
+    await page.evaluate("""() => { ['ABBA – Mamma Mia', 'The Beatles – Let It Be'].forEach(t => removeUserSong(userSongs.find(u => u.title === t))); }""")
+    check(await page.evaluate("Object.keys(S.fav).length") == 0 and not await page.is_visible('#favs'), 'usunięcie utworu czyści ulubione')
+    await page.click('#libEdit')
+    check(await page.eval_on_selector_all('#lib .fav', 'e => e.length') == 6, 'w trybie „Edytuj” gwiazdki tylko przy wbudowanych')
+    await page.click('#libEdit')
 
 
 async def storage_tests(page, check):

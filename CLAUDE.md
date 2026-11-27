@@ -149,6 +149,18 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     (z Lakh i Billboard odcięty z tytułu „Wykonawca – Tytuł”), **poziom kreskami** (`bars()`) i słowem, źródło. Usuwanie tylko w trybie „Edytuj”.
     **Jedna wyszukiwarka**: `#libQ` filtruje od razu (pobrane i wbudowane, `libNorm()`); pod siatką przycisk „Szukaj „…” w katalogu”
     (`#libFind`), a Enter, gdy nic nie pasuje, od razu przenosi zapytanie do Katalogu (`catFrom()`).
+    **Lista, układ, ulubione** (27.11.2026, Łukasz: „strasznie długo muszę przewijać”): drugi pasek `.libbar2` – „Układ:” (`#libSortSeg`,
+    `S.libSort`: `new` Najnowsze / `artist` Wykonawcy / `title` Tytuły A–Z) i przełącznik wyglądu (`#libViewSeg`, `S.libView`: `list` – domyślnie /
+    `grid` kafelki). `#lib` zawiera sekcje `.lsec` (nagłówek `.lhead` przyklejony u góry przy przewijaniu + siatka `.lgrid`); widok „Lista” to te same
+    karty `.song` jako wiersze 64 px (`#lib.list`, CSS z `display:contents` na `.sub`; dwie kolumny w poziomie, jedna w pionie; `.noart` = bez wykonawcy).
+    **Wykonawcy**: sekcje na literę; wykonawca z ≥2 utworami ma podtytuł `.lsub` i własny blok, pojedyncze utwory razem; na końcu „Bez wykonawcy”
+    i „Wbudowane utwory”. Wykonawca do grupowania: `songParts(u).group` = wykonawca z Lakh/Billboard albo `guessArtist()` z „Ktoś – Tytuł” /
+    „Ktoś - Tytuł” (≤3 słowa, ≤32 znaki; na karcie zostaje pełny tytuł). Kolejność `libKey()` (bez „The”, polskich znaków, wielkości liter),
+    `libLetter()` (cyfry i reszta → „#” na końcu), `libCmp()`, `byTitle`. **Pasek liter** `#libIdx` (z boku, `position:fixed`, `body.idx` robi miejsce)
+    w układach A–Z: `renderIdx()`, `idxJump(y)` – stuknięcie albo przesuwanie palcem (Pointer Events, zapas: touch) przewija `#home` do sekcji
+    (`.lhead[data-letter]`), duża litera `#idxPop`; „•” = „Bez wykonawcy”/wbudowane. **Ulubione**: `S.fav` (id → czas dodania), gwiazdka `.fav`
+    na karcie (`icoFav()`, `toggleFav()`; w trybie „Edytuj” zamiast niej „Usuń”), rząd `#favs` nad listą (`renderFavs(ok)` – te same filtry,
+    ostatnio dodane pierwsze, karty `.favcard`). Usunięcie utworu czyści jego ulubione;
     **Ręcznego wgrywania plików nie ma** (usunięte 11.11.2026) – utwory dodaje tylko Katalog przez `addUserSong()`;
     smoke test też dodaje pliki przez `addUserSong()` i wraca do biblioteki przez `go_home()` / `open_catalog()`;
   - brzmienie fortepianu: `pianoLoad()` / `pianoNote()` / `pianoUI()` – próbki FluidR3 GM (`acoustic_grand_piano-mp3.js` z gleitz/midi-js-soundfonts,
@@ -218,7 +230,7 @@ Zasady:
 - Polskie nazwy nut w interfejsie: C, Cis, D, Dis, E, F, Fis, G, Gis, A, **B (= A#)**, **H (= B)**.
   W notacji `makeSong` używamy angielskich liter (B = H).
 
-## Stan (12.11.2026)
+## Stan (27.11.2026)
 
 Gotowe i działa:
 - 6 wbudowanych utworów: Wlazł kotek, Panie Janie, Mrugaj gwiazdko, Oda do radości, Dla Elizy (początek, obie ręce), Gama C-dur.
@@ -233,6 +245,7 @@ Gotowe i działa:
 - **Gra jedną ręką z akompaniamentem** (12.11.2026): w menu Opcje „Ręce: Obie / Prawa / Lewa” (zapamiętane dla utworu) i „Reszta utworu gra sama” –
   drugą rękę i pozostałe ścieżki piosenki (bas, akordy) gra keyboard, ciszej; w „Czekaj na mnie” akompaniament czeka na moją następną nutę.
 - **Zapętlanie w „Czekaj na mnie”** (27.11.2026): Opcje → „Zapętl utwór” – po ostatniej nucie wynik rundy w dymku i od początku.
+- **Biblioteka: lista, układ według wykonawców / tytułów, pasek liter, ulubione** (27.11.2026) – szybsze szukanie przy wielu pobranych utworach.
 - Klawiatura na ekranie, test świateł, przesunięcie świateł, diagnostyka i dziennik.
 - Pływający odtwarzacz: Start/Pauza, cofnij/dalej, od początku; suwak kroków pod tytułem; reszta opcji w menu „Opcje”.
 - Widok nut nad klawiaturą do wyboru: „Bez nut”, „Nuty” (uproszczona pięciolinia z dużą nazwą aktualnej nuty) albo
@@ -291,6 +304,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie bibliotekę (27.11.2026): widok „Lista” (czy wiersze są wygodne do stukania), układ „Wykonawcy” na prawdziwych utworach
+      (czy zgadywanie wykonawcy z BitMidi/Commons nie robi bałaganu), pasek liter – przesuwanie palcem w Web MIDI Browser, gwiazdki i rząd „Ulubione”.
+      Pomysły: zwijanie sekcji wykonawców, „Ostatnio grane” jako drugi rząd, pasek liter podświetlający bieżącą sekcję przy przewijaniu.
 - [ ] Sprawdzić na iPadzie pętlę (27.11.2026): Opcje → „Zapętl utwór”, zagrać do końca – czy przerwa przed powrotem (0,6–1,5 s) jest dobra.
       Pomysły: pętla fragmentu (od–do), pętla też w „W tempie”, najlepsza runda / suma rund w dymku.
 - [ ] Sprawdzić na iPadzie zapis utworów: pobrać kilka utworów, zamknąć Web MIDI Browser (także przesunięciem w przełączniku aplikacji),
@@ -343,6 +359,10 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 27.11.2026: **biblioteka łatwiejsza do przeszukania** – widok „Lista” (wąskie wiersze, domyślny) obok kafelków; „Układ: Najnowsze / Wykonawcy /
+  Tytuły A–Z” z nagłówkami liter przyklejonymi u góry i podtytułami wykonawców z kilkoma utworami; pasek liter z boku (jak w Kontaktach);
+  ulubione – gwiazdka na karcie i rząd „Ulubione” na górze; testy w `smoke_test.py` (`library_view_tests`).
 
 - 27.11.2026: **pętla w „Czekaj na mnie”** – Opcje → „Zapętl utwór”: po ostatniej nucie dymek z celnością rundy i powrót na początek
   (bez okna wyniku), liczniki od nowa; pauza w przerwie zatrzymuje; testy w `smoke_test.py` (`loop_tests`).

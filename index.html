@@ -72,7 +72,55 @@ header .ptop{flex:1;min-width:0}
 #libEdit.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:700}
 #libEdit[hidden]{display:none}
 #libEdit[hidden]+.catbtn{margin-left:auto}
-#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+#lib .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+/* widok „Lista”: te same karty jako wąskie wiersze, dwie kolumny w poziomie */
+#lib.list .lgrid{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 14px}
+#lib.list .song{flex-direction:row;align-items:stretch;min-height:0;height:64px;border-radius:12px}
+#lib.list .song .roll{width:76px;height:auto;padding:12px 10px;border-bottom:none;border-right:1px solid var(--line)}
+#lib.list .song .t{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;column-gap:12px;row-gap:2px;padding:0 4px 0 14px}
+#lib.list .song .sub{display:contents}
+#lib.list .song .tt{grid-column:1;-webkit-line-clamp:1;font-size:16px}
+#lib.list .song .art{grid-column:1;grid-row:2;font-size:14px;color:var(--muted)}
+#lib.list .song .meta{grid-column:2;grid-row:1/3;margin:0;width:112px;align-items:center;align-content:center;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px}
+#lib.list .song .src{margin:0;flex-basis:100%;text-align:right}
+#lib.list .song .fav{position:static;align-self:center;margin-right:6px;background:none;box-shadow:none}
+#lib.list .song .del{position:static;align-self:center;flex:none;margin-right:10px}
+/* sekcje: wykonawcy, litery, „Wbudowane” – nagłówek przykleja się u góry przy przewijaniu */
+.lsec+.lsec{margin-top:14px}
+.lsub{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;font-size:16px;font-weight:700;color:#d8d9f6}
+.lsub small{font-size:13px;font-weight:400;color:var(--muted)}
+.lhead+.lsub{margin-top:2px}
+.lgrid+.lgrid,.lgrid+.lsub{margin-top:14px}
+#lib.list .song.noart .tt{grid-row:1/3;align-self:center}
+.lhead{position:sticky;top:0;z-index:3;display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding:6px 0 4px;background:var(--bg);font-family:var(--disp);font-size:19px;font-weight:700;letter-spacing:-.2px}
+.lhead small{font-family:var(--ui);font-size:14px;font-weight:400;color:var(--muted)}
+.libbar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 16px}
+.libbar2 .lab{font-size:14px;color:var(--muted);margin-right:2px}
+.vseg{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.vseg button{height:40px;width:52px;padding:0;border:none;border-radius:0;background:none;color:#c4c6ee;display:flex;align-items:center;justify-content:center}
+.vseg button.on{background:var(--text);color:var(--bg)}
+/* ulubione: gwiazdka na karcie i rząd na górze */
+.song .fav{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;padding:0;border:none;border-radius:999px;background:rgba(15,17,49,.55);color:#6d70a8;display:flex;align-items:center;justify-content:center;box-shadow:none}
+.song .fav.on{color:#ffd84d}
+#favs[hidden]{display:none}
+#favs{margin:0 0 18px}
+#favs .lhead{position:static}
+.favrow{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;scrollbar-width:none}
+.favrow::-webkit-scrollbar{display:none}
+.favcard{flex:none;width:220px;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:12px;text-align:left;cursor:pointer;box-shadow:var(--hl),var(--sh-xs)}
+.favcard:active{transform:scale(.985)}
+.favcard .ico{color:#ffd84d;flex:none}
+.favcard span{min-width:0;display:flex;flex-direction:column}
+.favcard b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favcard small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* pasek liter z boku (jak w Kontaktach): stuknięcie albo przesuwanie palcem przenosi do litery */
+#libIdx{position:fixed;right:2px;top:76px;bottom:12px;z-index:6;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+#libIdx[hidden],body:not(.home) #libIdx{display:none}
+#libIdx b{display:block;width:28px;flex:0 1 22px;min-height:12px;max-height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#aeb0e6;cursor:pointer}
+#libIdx b.on{color:var(--bg);background:var(--text);border-radius:999px}
+body.idx .homein{padding-right:38px}
+#idxPop{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:40;min-width:96px;height:96px;padding:0 16px;box-sizing:border-box;border-radius:24px;background:rgba(7,8,24,.9);border:1px solid var(--line);display:none;align-items:center;justify-content:center;font-family:var(--disp);font-size:52px;font-weight:700;pointer-events:none}
+#idxPop.show{display:flex}
 .song{position:relative;display:flex;flex-direction:column;min-height:206px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;box-shadow:var(--hl),var(--sh-sm);transition:transform .12s,box-shadow .12s}
 .song:active:not(.editing){transform:scale(.985);box-shadow:var(--hl),var(--sh-xs)}  /* odpowiedź na stuknięcie */
 .song.on{border-color:#5d63b0}
@@ -94,7 +142,7 @@ header .ptop{flex:1;min-width:0}
 .song .del{position:absolute;top:8px;right:8px;z-index:2;background:#3a1719;border:1px solid var(--bad);color:#ff8f92;padding:7px 12px;font-size:14px;border-radius:999px;white-space:nowrap}
 .song.editing{cursor:default}
 .hint{font-size:12px;color:var(--muted);margin:0 14px 12px;line-height:1.4}
-.libempty{grid-column:1/-1;margin:0 0 4px;font-size:15px;color:var(--muted);line-height:1.5}
+.libempty{margin:0 0 4px;font-size:15px;color:var(--muted);line-height:1.5}
 #libFind:empty{display:none}
 #libFind{margin-top:18px;display:flex;justify-content:center}
 #libFind button{height:48px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:10px;font-size:16px}
@@ -271,10 +319,25 @@ body.fall #optsBtn>.ico{transform:rotate(180deg)}  /* menu otwiera się w dół 
       <button id="libEdit" type="button">Edytuj</button>
       <button class="catbtn" id="openCatalog" type="button"><svg class="ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nowe utwory z katalogu</button>
     </div>
+    <div class="libbar2">
+      <span class="lab">Układ:</span>
+      <div id="libSortSeg" class="chips" role="group" aria-label="Kolejność utworów">
+        <button type="button" data-sort="new">Najnowsze</button>
+        <button type="button" data-sort="artist">Wykonawcy</button>
+        <button type="button" data-sort="title">Tytuły A–Z</button>
+      </div>
+      <div id="libViewSeg" class="vseg" role="group" aria-label="Wygląd biblioteki">
+        <button type="button" data-view="grid" aria-label="Kafelki" title="Kafelki"><svg class="ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+        <button type="button" data-view="list" aria-label="Lista" title="Lista"><svg class="ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <div id="favs" hidden></div>
     <div id="lib"></div>
     <div id="libFind"></div>
   </div>
+  <div id="libIdx" hidden aria-label="Skocz do litery"></div>
 </section>
+<div id="idxPop"></div>
 
 <div id="main">
 
@@ -445,7 +508,7 @@ function toast(msg, ms = 2800) {
 }
 
 /* ---------------- ustawienia ---------------- */
-const DEF = {low: 36, offset: 0, color: 1, transpose: 0, speed: 100, mode: 'wait', sound: false, outId: '', inId: '', catLvl: 0, libLvl: 0, last: null, view: 'staff',
+const DEF = {low: 36, offset: 0, color: 1, transpose: 0, speed: 100, mode: 'wait', sound: false, outId: '', inId: '', catLvl: 0, libLvl: 0, libSort: 'new', libView: 'list', fav: {}, last: null, view: 'staff',
   voice: 'auto', songVoice: {}, kbdMode: 'song', demoOut: 'kbd', voiceVer: 2, songHand: {}, accomp: true, loop: false};
 // loop: w „Czekaj na mnie” po ostatnim kroku wracamy na początek i gramy dalej (pętla)
 // songHand: którą ręką ćwiczę utwór (id → 'R' / 'L'; brak = obie); accomp: resztę utworu (drugą rękę, inne ścieżki) gra aplikacja
@@ -464,6 +527,7 @@ if (Object.keys(stored).length && stored.voiceVer !== 2) {
 }
 if (!S.songVoice || typeof S.songVoice !== 'object') S.songVoice = {};
 if (!S.songHand || typeof S.songHand !== 'object') S.songHand = {};
+if (!S.fav || typeof S.fav !== 'object') S.fav = {};   // ulubione: id utworu → true
 const high = () => S.low + 60;
 function mapNote(n) { n += S.transpose; while (n < S.low) n += 12; while (n > high()) n -= 12; return n; }
 
@@ -1939,7 +2003,25 @@ function songParts(u) {
     const k = title.indexOf(' – ');
     if (k > 0) { artist = title.slice(0, k); title = title.slice(k + 3); }
   }
-  return {title, artist, srcName};
+  return {title, artist, srcName, group: artist || guessArtist(u.title)};
+}
+// BitMidi, Commons i własne pliki nie podają wykonawcy. Do grupowania zgadujemy go z „Ktoś – Tytuł” / „Ktoś - Tytuł”
+// (krótka nazwa, najwyżej 3 słowa); na karcie zostaje pełny tytuł, więc pomyłka niczego nie ukrywa.
+function guessArtist(t) {
+  const m = /^(.{2,32}?) [–-] (.+)$/.exec(String(t).trim());
+  return m && m[1].split(' ').length <= 3 && /[A-Za-zÀ-ž]/.test(m[1]) ? m[1].trim() : '';
+}
+/* kolejność i litery: bez wielkości liter, polskich znaków i „The” na początku; cyfry i inne znaki (#) na końcu */
+const libKey = t => libNorm(t).replace(/^the /, '');
+const libLetter = k => /^[a-z]/.test(k) ? k[0].toUpperCase() : '#';
+const libCmp = (a, b) => (libLetter(a) === '#') - (libLetter(b) === '#') || (a < b ? -1 : a > b ? 1 : 0);
+const byTitle = (a, b) => libCmp(libKey(a.title), libKey(b.title));
+const utw = n => n + ' ' + (n === 1 ? 'utwór' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'utwory' : 'utworów');
+const icoFav = on => `<svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.7z"/></svg>`;
+function toggleFav(id, title) {
+  if (S.fav[id]) { delete S.fav[id]; toast('Usunięto z ulubionych: ' + title); }
+  else { S.fav[id] = Date.now(); toast('Dodano do ulubionych: ' + title); }
+  saveS(); renderLib();
 }
 /* miniatura melodii: najwyższa nuta z kolejnych kroków domyślnych ścieżek */
 function rollOf(s) {
@@ -1969,14 +2051,21 @@ function rollOldSongs() {
 }
 function songCard(s, onDel) {
   const d = document.createElement('div');
-  d.className = 'song ' + (onDel ? 'user' : 'builtin') + (song && song.id === s.id ? ' on' : '') + (onDel && libEditing ? ' editing' : '');
+  d.className = 'song ' + (onDel ? 'user' : 'builtin') + (s.artist ? '' : ' noart') + (song && song.id === s.id ? ' on' : '') + (onDel && libEditing ? ' editing' : '');
   d.tabIndex = 0; d.setAttribute('role', 'button');
   const meta = (s.lvl ? bars(s.lvl) + lvlBadge(s.lvl) : '') + (s.srcName ? `<span class="src">${esc(s.srcName)}</span>` : '');
   d.innerHTML = `<div class="roll">${rollSvg(s.roll)}</div><div class="t"><span class="tt">${esc(s.title)}</span>` +
     `<div class="sub">${s.artist ? `<span class="art">${esc(s.artist)}</span>` : ''}<div class="meta">${meta}</div></div></div>`;
   d.title = s.full || s.title;
   d.onclick = () => { if (!(onDel && libEditing)) s.load(); };
-  d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.onclick(); } };
+  d.onkeydown = e => { if (e.target === d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); d.onclick(); } };
+  if (!(onDel && libEditing)) {   // gwiazdka (w trybie „Edytuj” w tym miejscu jest „Usuń”)
+    const fv = !!S.fav[s.id], f = document.createElement('button');
+    f.type = 'button'; f.className = 'fav' + (fv ? ' on' : ''); f.innerHTML = icoFav(fv);
+    f.setAttribute('aria-pressed', fv); f.setAttribute('aria-label', fv ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
+    f.onclick = e => { e.stopPropagation(); toggleFav(s.id, s.title); };
+    d.appendChild(f);
+  }
   if (onDel && libEditing) {
     const x = document.createElement('button'); x.className = 'del'; x.textContent = 'Usuń';
     x.onclick = e => { e.stopPropagation(); onDel(); }; d.appendChild(x);
@@ -1988,7 +2077,7 @@ function removeUserSong(u) {
   const i = userSongs.indexOf(u); if (i >= 0) userSongs.splice(i, 1);
   delete cache[u.id]; delete songBuf[u.id]; saveUser();
   idbDel(SONG_KEY(u.id)).catch(() => {});
-  if (S.songVoice[u.id] || S.songHand[u.id]) { delete S.songVoice[u.id]; delete S.songHand[u.id]; saveS(); }
+  if (S.songVoice[u.id] || S.songHand[u.id] || S.fav[u.id]) { delete S.songVoice[u.id]; delete S.songHand[u.id]; delete S.fav[u.id]; saveS(); }
   if (!userSongs.length) libEditing = false;
   toast('Usunięto: ' + u.title);
   renderLib();
@@ -2023,28 +2112,136 @@ function renderResume() {
 function renderLib() {
   renderResume();
   const n = userSongs.length, raw = $('#libQ').value.trim(), q = libNorm(raw), lvl = S.libLvl || 0;
+  const sort = ['artist', 'title'].includes(S.libSort) ? S.libSort : 'new', view = S.libView === 'grid' ? 'grid' : 'list';
   const eb = $('#libEdit'); eb.hidden = !n; eb.textContent = libEditing ? 'Gotowe' : 'Edytuj'; eb.classList.toggle('on', libEditing);
   document.querySelectorAll('#libLvlSeg button').forEach(x => x.classList.toggle('on', +x.dataset.lvl === lvl));
+  document.querySelectorAll('#libSortSeg button').forEach(x => x.classList.toggle('on', x.dataset.sort === sort));
+  document.querySelectorAll('#libViewSeg button').forEach(x => { x.classList.toggle('on', x.dataset.view === view); x.setAttribute('aria-pressed', x.dataset.view === view); });
   const ok = (title, l) => (!lvl || l === lvl) && (!q || libNorm(title).includes(q));
-  const users = userSongs.slice().reverse().filter(u => ok(u.title, u.lvl));   // najnowsze na górze
-  const built = BUILTIN.filter(b => ok(b.title, b.lvl));
-  const l = $('#lib'); l.innerHTML = '';
+  const users = userSongs.slice().reverse().filter(u => ok(u.title, u.lvl)).map(u => {   // najnowsze na górze
+    const p = songParts(u);
+    return {id: u.id, title: p.title, full: u.title, artist: p.artist, group: p.group, srcName: p.srcName, lvl: u.lvl, roll: u.roll,
+      load: () => openUser(u), del: () => removeUserSong(u)};
+  });
+  const built = BUILTIN.filter(b => ok(b.title, b.lvl)).map(b => ({id: b.id, title: b.title, lvl: b.lvl, roll: b.roll, srcName: 'wbudowany',
+    load: () => selectSong(b)}));
+  renderFavs(ok);
+  const l = $('#lib'); l.innerHTML = ''; l.classList.toggle('list', view === 'list');
   if (!n && !q && !lvl) l.innerHTML = '<p class="libempty">Nie masz jeszcze pobranych utworów. Wpisz tytuł albo wykonawcę w polu u góry ' +
     'albo otwórz <b>Katalog</b> przyciskiem „Nowe utwory z katalogu”. Na początek możesz zagrać utwory poniżej.</p>';
   else if (!users.length && !built.length) l.innerHTML = '<p class="libempty">Żaden utwór nie pasuje' + (q ? ' do „' + esc(raw) + '”' : '') +
     (lvl ? ' na poziomie „' + LEVELS[lvl] + '”' : '') + '.</p>';
-  users.forEach(u => {
-    const p = songParts(u);
-    l.appendChild(songCard({id: u.id, title: p.title, full: u.title, artist: p.artist, srcName: p.srcName, lvl: u.lvl, roll: u.roll,
-      load: () => openUser(u)}, () => removeUserSong(u)));
+  // sekcje: {name, count, letter, items}
+  const secs = [];
+  if (sort === 'new') { if (users.length) secs.push({items: users}); }
+  else if (sort === 'artist') {
+    // sekcje na literę wykonawcy; wykonawca z kilkoma utworami ma w niej własny podtytuł i osobny blok,
+    // pojedyncze utwory idą razem (wykonawca jest w drugiej linii karty) – inaczej każdy nagłówek zjadałby miejsce
+    const map = new Map(), other = [];
+    users.forEach(it => {
+      if (!it.group) { other.push(it); return; }
+      const k = libKey(it.group); let g = map.get(k);
+      if (!g) map.set(k, g = {name: it.group, key: k, items: []});
+      g.items.push(it);
+    });
+    let sec = null;
+    [...map.values()].sort((a, b) => libCmp(a.key, b.key)).forEach(g => {
+      g.items.sort(byTitle);
+      const L = libLetter(g.key);
+      if (!sec || sec.letter !== L) secs.push(sec = {name: L, letter: L, blocks: []});
+      const last = sec.blocks[sec.blocks.length - 1];
+      if (g.items.length > 1) sec.blocks.push({name: g.name, items: g.items});
+      else if (last && !last.name) last.items.push(g.items[0]);
+      else sec.blocks.push({items: g.items.slice()});
+    });
+    if (other.length) secs.push({name: 'Bez wykonawcy', items: other.sort(byTitle), count: true, letter: '•'});
+  } else {
+    const map = new Map();
+    users.slice().sort(byTitle).forEach(it => {
+      const L = libLetter(libKey(it.title)); let g = map.get(L);
+      if (!g) map.set(L, g = {name: L, letter: L, items: []});
+      g.items.push(it);
+    });
+    map.forEach(g => secs.push(g));
+  }
+  if (built.length) secs.push({name: 'Wbudowane utwory', items: built, letter: sort === 'new' ? '' : '•'});
+  const letters = [];
+  secs.forEach(sec => {
+    const box = document.createElement('section'); box.className = 'lsec';
+    if (sec.name) {
+      const h = document.createElement('h3'); h.className = 'lhead';
+      h.innerHTML = esc(sec.name) + (sec.count ? ' <small>' + utw(sec.items.length) + '</small>' : '');
+      if (sec.letter && !letters.includes(sec.letter)) { letters.push(sec.letter); h.dataset.letter = sec.letter; }
+      box.appendChild(h);
+    }
+    (sec.blocks || [{items: sec.items}]).forEach(bl => {
+      if (bl.name) {
+        const h = document.createElement('h4'); h.className = 'lsub';
+        h.innerHTML = esc(bl.name) + ' <small>' + utw(bl.items.length) + '</small>'; box.appendChild(h);
+      }
+      const g = document.createElement('div'); g.className = 'lgrid';
+      bl.items.forEach(it => g.appendChild(songCard(it, it.del)));
+      box.appendChild(g);
+    });
+    l.appendChild(box);
   });
-  built.forEach(b => l.appendChild(songCard({id: b.id, title: b.title, lvl: b.lvl, roll: b.roll, srcName: 'wbudowany', load: () => selectSong(b)})));
+  renderIdx(sort !== 'new' && users.length > 0 && letters.length > 1 ? letters : []);
   const f = $('#libFind'); f.innerHTML = '';
   if (q) {
     const b = document.createElement('button'); b.innerHTML = ICO_SEARCH + 'Szukaj „' + esc(raw) + '” w katalogu';
     b.onclick = () => catFrom(raw); f.appendChild(b);
   }
 }
+/* rząd „Ulubione” nad listą: ostatnio dodane do ulubionych pierwsze; te same filtry co lista */
+function renderFavs(ok) {
+  const box = $('#favs'), items = [];
+  userSongs.forEach(u => { if (S.fav[u.id] && ok(u.title, u.lvl)) { const p = songParts(u); items.push({id: u.id, title: p.title, artist: p.artist, open: () => openUser(u)}); } });
+  BUILTIN.forEach(b => { if (S.fav[b.id] && ok(b.title, b.lvl)) items.push({id: b.id, title: b.title, artist: 'wbudowany', open: () => selectSong(b)}); });
+  items.sort((a, b) => S.fav[b.id] - S.fav[a.id]);
+  box.hidden = !items.length; box.innerHTML = '';
+  if (!items.length) return;
+  box.innerHTML = '<h3 class="lhead">Ulubione <small>' + utw(items.length) + '</small></h3>';
+  const row = document.createElement('div'); row.className = 'favrow';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'favcard'; b.title = it.title;
+    b.innerHTML = icoFav(true) + '<span><b>' + esc(it.title) + '</b>' + (it.artist ? '<small>' + esc(it.artist) + '</small>' : '') + '</span>';
+    b.onclick = it.open; row.appendChild(b);
+  });
+  box.appendChild(row);
+}
+/* pasek liter z boku: stuknięcie albo przesunięcie palcem przewija do pierwszej sekcji na tę literę */
+function renderIdx(letters) {
+  const idx = $('#libIdx');
+  idx.hidden = !letters.length; document.body.classList.toggle('idx', !!letters.length);
+  idx.innerHTML = letters.map(L => '<b data-l="' + esc(L) + '">' + esc(L) + '</b>').join('');
+}
+function idxJump(y) {
+  const idx = $('#libIdx'), r = idx.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, y);
+  if (!el || el.parentNode !== idx) return;
+  const L = el.dataset.l, h = [...document.querySelectorAll('#lib .lhead')].find(x => x.dataset.letter === L);
+  idx.querySelectorAll('b').forEach(b => b.classList.toggle('on', b === el));
+  const pop = $('#idxPop'); pop.textContent = L === '•' ? 'Inne' : L; pop.classList.add('show');
+  clearTimeout(idxJump._t); idxJump._t = setTimeout(() => { pop.classList.remove('show'); idx.querySelectorAll('b.on').forEach(b => b.classList.remove('on')); }, 700);
+  if (!h || idxJump.last === L) return;
+  idxJump.last = L;
+  const home = $('#home');
+  home.scrollTop += h.parentNode.getBoundingClientRect().top - home.getBoundingClientRect().top;
+}
+(() => {
+  const idx = $('#libIdx'); let down = false;
+  const end = () => { down = false; idxJump.last = null; };
+  if (window.PointerEvent) {
+    idx.addEventListener('pointerdown', e => { down = true; try { idx.setPointerCapture(e.pointerId); } catch (x) {} idxJump(e.clientY); e.preventDefault(); });
+    idx.addEventListener('pointermove', e => { if (down) idxJump(e.clientY); });
+    idx.addEventListener('pointerup', end); idx.addEventListener('pointercancel', end);
+  } else {
+    idx.addEventListener('touchstart', e => { idxJump(e.touches[0].clientY); e.preventDefault(); }, {passive: false});
+    idx.addEventListener('touchmove', e => { idxJump(e.touches[0].clientY); e.preventDefault(); }, {passive: false});
+    idx.addEventListener('touchend', end);
+  }
+})();
+document.querySelectorAll('#libSortSeg button').forEach(x => x.onclick = () => { S.libSort = x.dataset.sort; saveS(); $('#home').scrollTop = 0; renderLib(); });
+document.querySelectorAll('#libViewSeg button').forEach(x => x.onclick = () => { S.libView = x.dataset.view; saveS(); renderLib(); });
 /* zapytanie z wyszukiwarki biblioteki → Katalog */
 function catFrom(q) { openCatalog(); $('#catQ').value = q; cat.q = q; $('#catQ').blur(); catSearch(false); }
 $('#libEdit').onclick = () => { libEditing = !libEditing; renderLib(); };
