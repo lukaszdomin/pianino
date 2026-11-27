@@ -339,6 +339,57 @@ async def view_tests(page, check):
     await page.click('#playBtn')
 
 
+async def loop_tests(page, check):
+    """„Zapętl utwór” w trybie „Czekaj na mnie” (otwarta „Gama C-dur (obie ręce)”): po ostatnim kroku – bez okna wyniku,
+    dymek z celnością rundy i po chwili znowu pierwszy krok; wyłączenie pętli wraca do okna wyniku."""
+    await page.click('#optsBtn')
+    check(await page.is_visible('#loopOpt') and not await page.is_checked('#loop'), 'pętla: przełącznik w menu Opcje, domyślnie wyłączony')
+    await page.click('#loop')
+    check(await page.evaluate('S.loop') and 'W pętli' in await page.text_content('#optsSum'), 'pętla: włączona, na przycisku „W pętli”')
+    await tap_outside(page)
+
+    async def play_all():
+        for _ in range(40):
+            st = await page.evaluate('steps[stepIdx] ? steps[stepIdx].notes : null')
+            if not st:
+                break
+            for n in st:
+                await page.evaluate(f'__in.fire([0x90,{n},90])')
+
+    await page.click('#playBtn')
+    await play_all()
+    await page.wait_for_timeout(100)
+    check(not await page.evaluate("document.querySelector('#result').classList.contains('open')") and await page.evaluate('playing'),
+          'pętla: po ostatnim kroku nie ma okna wyniku, granie trwa')
+    check('Runda 1' in await page.text_content('#toast'), 'pętla: dymek z wynikiem rundy (%s)' % await page.text_content('#toast'))
+    await page.wait_for_timeout(1700)
+    r = await page.evaluate("({step: stepIdx, playing, lit: [...lit].sort(), first: [...steps[0].notes].sort(), round, good, bad})")
+    check(r['step'] == 0 and r['playing'] and r['lit'] == r['first'] and r['round'] == 2 and r['good'] == 0 and r['bad'] == 0,
+          'pętla: wraca na początek, świeci pierwszy krok, liczniki od nowa ' + str(r))
+    await page.evaluate(f"__in.fire([0x90,{r['first'][0]},90])")
+    check(await page.evaluate('hit.size') >= 1 or await page.evaluate('stepIdx') == 1, 'pętla: w drugiej rundzie trafienia się liczą')
+
+    # pauza w przerwie przed powrotem nie wznawia sama
+    await play_all()
+    await page.click('#playBtn')
+    await page.wait_for_timeout(1700)
+    check(not await page.evaluate('playing'), 'pętla: pauza w przerwie zatrzymuje granie')
+
+    # wyłączona pętla → jak dawniej okno wyniku
+    await opt(page, '#loop')
+    await tap_outside(page)
+    check(not await page.evaluate('S.loop') and 'W pętli' not in await page.text_content('#optsSum'), 'pętla: wyłączona')
+    await page.click('#playBtn')
+    await play_all()
+    await page.wait_for_timeout(100)
+    check(await page.evaluate("document.querySelector('#result').classList.contains('open')"), 'bez pętli: po końcu okno wyniku')
+    await page.click('#closeRes')
+    await opt(page, '#modeSeg [data-mode=tempo]')
+    check(await page.is_hidden('#loopOpt'), 'pętla: przełącznika nie ma w trybie „W tempie”')
+    await page.click('#modeSeg [data-mode=wait]')
+    await tap_outside(page)
+
+
 async def accomp_tests(page, check):
     """Gra jedną ręką z akompaniamentem (otwarta „Gama C-dur (obie ręce)”): wybór ręki w menu Opcje, druga ręka gra keyboard
     (ciszej, w „Czekaj” do następnego kroku), światła i trafienia tylko dla ćwiczonej ręki, echo z keyboardu pomijane,
@@ -782,6 +833,7 @@ async def main():
         check(await page.evaluate("document.querySelector('#result').classList.contains('open')"),
               'kończy utwór i pokazuje wynik')
         await page.click('#closeRes')
+        await loop_tests(page, check)
         await accomp_tests(page, check)
 
         # Wybór ścieżek: piosenka → tylko melodia (⭐) z nazwą instrumentu; fortepian → obie ręce

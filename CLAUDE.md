@@ -100,6 +100,10 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     na pięciolinii akompaniamentu nie ma. Na przycisku Opcje „Prawa ręka” / „Lewa ręka”.
     **Echo**: nuta wysłana przez aplikację (`sentAt`, także w Pokazie) i odebrana z keyboardu w ciągu `ECHO_MS` (150 ms) nie jest moim
     klawiszem (`noteOn()` ją pomija, w dzienniku „ECHO: …”). Dziennik: „RĘCE:”, „AKOMPANIAMENT:”;
+  - **pętla w „Czekaj na mnie”** (27.11.2026): menu Opcje → „Zapętl utwór” (`#loopOpt` / `#loop`, `S.loop`, domyślnie wył., widoczne tylko w trybie `wait`;
+    na przycisku Opcje „W pętli”). Po ostatnim kroku `noteOn()` woła `loopAgain(st)` zamiast `finish()`: dymek „Runda N: celność X% – gramy od początku”,
+    przerwa 0,6–1,5 s (ostatnia nuta i akompaniament wybrzmiewają), potem `stepIdx = 0`, liczniki od nowa, `round++`, `showStep(false)`.
+    Pauza, przewinięcie albo zmiana trybu w przerwie ją przerywa; wyłączenie pętli w przerwie → `finish()` (okno wyniku). Dziennik: „PĘTLA:”;
   - **brzmienie dobrane do utworu** (11.11.2026): tabela `VOICES` (id → nazwa, program GM): `piano` Fortepian 0, `epiano` Pianino elektryczne 4,
     `pop` Syntezator pop 80, `synth` Syntezator dance 81, `organ` Organy 19, `harpsi` Klawesyn 6, `box` Pozytywka 10.
     `suggestVoice(s)` → `{v, why}` (zapamiętane w `s._vs`), po kolei: słowa w tytule z wykonawcą (`VOICE_KW`: kolędy i piosenki dla dzieci → pozytywka,
@@ -228,6 +232,7 @@ Gotowe i działa:
   Keyboard przełącza się na to brzmienie (Program Change), iPad gra je syntezą.
 - **Gra jedną ręką z akompaniamentem** (12.11.2026): w menu Opcje „Ręce: Obie / Prawa / Lewa” (zapamiętane dla utworu) i „Reszta utworu gra sama” –
   drugą rękę i pozostałe ścieżki piosenki (bas, akordy) gra keyboard, ciszej; w „Czekaj na mnie” akompaniament czeka na moją następną nutę.
+- **Zapętlanie w „Czekaj na mnie”** (27.11.2026): Opcje → „Zapętl utwór” – po ostatniej nucie wynik rundy w dymku i od początku.
 - Klawiatura na ekranie, test świateł, przesunięcie świateł, diagnostyka i dziennik.
 - Pływający odtwarzacz: Start/Pauza, cofnij/dalej, od początku; suwak kroków pod tytułem; reszta opcji w menu „Opcje”.
 - Widok nut nad klawiaturą do wyboru: „Bez nut”, „Nuty” (uproszczona pięciolinia z dużą nazwą aktualnej nuty) albo
@@ -286,6 +291,8 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie pętlę (27.11.2026): Opcje → „Zapętl utwór”, zagrać do końca – czy przerwa przed powrotem (0,6–1,5 s) jest dobra.
+      Pomysły: pętla fragmentu (od–do), pętla też w „W tempie”, najlepsza runda / suma rund w dymku.
 - [ ] Sprawdzić na iPadzie zapis utworów: pobrać kilka utworów, zamknąć Web MIDI Browser (także przesunięciem w przełączniku aplikacji),
       otworzyć znowu. W dzienniku wpis „PAMIĘĆ: utworów N (z IndexedDB …, przeniesione z listy …, bez pliku …)” i „trwały zapis …”.
       Jeśli po zamknięciu znika **wszystko** (także ustawienia i fortepian pobiera się znowu) – Web MIDI Browser czyści pamięć strony
@@ -336,6 +343,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 27.11.2026: **pętla w „Czekaj na mnie”** – Opcje → „Zapętl utwór”: po ostatniej nucie dymek z celnością rundy i powrót na początek
+  (bez okna wyniku), liczniki od nowa; pauza w przerwie zatrzymuje; testy w `smoke_test.py` (`loop_tests`).
 
 - 12.11.2026: **gra jedną ręką z akompaniamentem** – w menu Opcje „Ręce: Obie / Prawa / Lewa” (zapamiętane dla utworu) i „Reszta utworu gra sama”;
   drugą rękę i niezaznaczone ścieżki gra keyboard (ciszej) albo iPad; „W tempie” na zegarze, „Czekaj na mnie” – do mojej następnej nuty;
