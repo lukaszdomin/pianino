@@ -80,8 +80,9 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
   - wybór ścieżek: `defaultTracks()` / `melodyTrack()` – utwory wbudowane i fortepian na dwie ręce (≤2 ścieżki fortepianu) → wszystkie ścieżki;
     piosenki z wieloma instrumentami → tylko melodia (`song.melody`, ⭐ przy ścieżce). Punkty: wysokość, brak akordów, granie przez cały utwór,
     instrument (Lead/dęte +, bas/pady/smyczki/efekty −) i nazwa ścieżki (Melody/Vocal mocno, Lead/Solo słabiej, Bass/Pad/Chords −).
-    Przy ścieżkach (`renderTracks()`) przycisk `#trkAll` (`trkAllUI()`): „Zaznacz wszystkie”, a gdy wszystkie zaznaczone i jest melodia – „Tylko melodia”
-    (bez melodii przycisk znika); dziennik „ŚCIEŻKI:”.
+    Przy ścieżkach (`renderTracks()`) przycisk `#trkAll` „Zaznacz wszystkie” – zawsze widoczny (przy ≥2 ścieżkach), zaznacza wszystkie, ścieżki dalej
+    można (od)znaczać pojedynczo; gdy wszystkie zaznaczone, przycisk podświetlony (`.on`, `trkAllUI()`); dziennik „ŚCIEŻKI:”.
+    (Łukasz 4.12.2026: przełączanie na „Tylko melodia” i znikanie przycisku było mylące – usunięte.)
     Sprawdzone na plikach z Lakh: ABBA, Haddaway, Madonna, Toto, Darude, Daft Punk, Corona, 2 Unlimited, Eiffel 65. Nazwy instrumentów: tablica `GM`;
   - MIDI i światła: `initMidi()`, `refreshPorts()`, `portList()`, `light()`, `setLit()`, `allOff()`;
   - odtwarzacz: `prepare()` buduje `ns` (nuty, z siłą uderzenia `v` z pliku) i `steps` (grupy nut), tryby `wait`, `tempo` i `demo`
@@ -369,7 +370,7 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 
 ## Dziennik zmian
 
-- 4.12.2026: przycisk **„Zaznacz wszystkie”** przy wyborze ścieżek (po zaznaczeniu zmienia się w „Tylko melodia”); test w `smoke_test.py`.
+- 4.12.2026: przycisk **„Zaznacz wszystkie”** przy wyborze ścieżek – zawsze ten sam napis, ścieżki zostają do wyboru pojedynczo; test w `smoke_test.py`.
 
 - 4.12.2026: **utwory w Pokazie trwały nawet godzinę** – błąd w `parseMidi()`: `p += vlq()` przy SysEx gubił bajt, parser się rozjeżdżał
   i wstawiał wielominutowe przerwy (nuty dobre, tylko rozciągnięte). Na 600 losowych plikach z Lakh: 116 trwało ponad 10 min, 221 miało zły czas;

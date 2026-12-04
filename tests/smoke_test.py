@@ -986,12 +986,15 @@ async def main():
         await page.click('#trkAll')
         r = await page.evaluate("""() => ({sel: sel.size, on: document.querySelectorAll('#tracks .chip.on').length,
             acc: acc.length, mine: new Set(ns.map(n => n.track)).size, btn: document.querySelector('#trkAll').textContent})""")
-        check(r == {'sel': 3, 'on': 3, 'acc': 0, 'mine': 3, 'btn': 'Tylko melodia'},
+        check(r == {'sel': 3, 'on': 3, 'acc': 0, 'mine': 3, 'btn': 'Zaznacz wszystkie'},
               '„Zaznacz wszystkie” zaznacza wszystkie ścieżki i gra je jako moje ' + str(r))
         await page.click('#trkAll')
-        check(await page.evaluate('sel.size === 1 && sel.has(song.melody)') and
-              await page.eval_on_selector_all('#tracks .chip.on', 'els => els.length') == 1 and
-              await page.text_content('#trkAll') == 'Zaznacz wszystkie', '„Tylko melodia” wraca do samej melodii')
+        check(await page.evaluate('sel.size') == 3 and await page.is_visible('#trkAll'), 'drugie stuknięcie nic nie odznacza, przycisk zostaje')
+        await page.click('#tracks .chip >> text=Pad')
+        await page.click('#tracks .chip >> text=Bass')
+        check(await page.evaluate('sel.size') == 1 and await page.eval_on_selector_all('#tracks .chip', 'els => els.length') == 3 and
+              not await page.evaluate("document.querySelector('#trkAll').classList.contains('on')"),
+              'po „Zaznacz wszystkie” ścieżki dalej widoczne i można je odznaczać pojedynczo')
         await page.click('#tracks .chip >> text=Bass')
         check(await page.evaluate('sel.size') == 2, 'można dołączyć bas')
         await add_song(page, PIANO_MIDI, 'Fortepian')

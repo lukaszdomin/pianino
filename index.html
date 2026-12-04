@@ -155,7 +155,7 @@ body.idx .homein{padding-right:38px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);box-shadow:var(--sh-xs);font-size:14px;cursor:pointer}
 .chip.on{border-color:var(--accent);color:var(--accent)}
 #trkAll{padding:6px 14px;border-radius:999px;font-size:14px;background:none;color:#c4c6ee;box-shadow:var(--sh-xs)}
-#trkAll[hidden]{display:none}
+#trkAll.on{border-color:var(--accent);color:var(--accent)}
 .chip small{color:var(--muted)} .chip .star{color:#ffd25c} .chip input{display:none} .chip small.inst{font-style:italic}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -2317,13 +2317,12 @@ function renderTracks() {
     };
     box.appendChild(lab);
   });
-  // „Zaznacz wszystkie” – gdy coś jest odznaczone; przy wszystkich zaznaczonych w piosence z melodią – „Tylko melodia”
+  // „Zaznacz wszystkie” – zawsze widoczny; ścieżki dalej można (od)znaczać pojedynczo
   const all = document.createElement('button');
-  all.id = 'trkAll'; all.type = 'button';
+  all.id = 'trkAll'; all.type = 'button'; all.textContent = 'Zaznacz wszystkie';
   all.onclick = () => {
-    const every = used.every(x => sel.has(x.i));
-    sel = every && song.melody >= 0 ? new Set([song.melody]) : new Set(used.map(x => x.i));
-    log('ŚCIEŻKI: ' + (every ? 'tylko melodia' : 'zaznaczone wszystkie (' + sel.size + ')'));
+    sel = new Set(used.map(x => x.i));
+    log('ŚCIEŻKI: zaznaczone wszystkie (' + sel.size + ')');
     box.querySelectorAll('.chip').forEach((c, k) => { const on = sel.has(used[k].i); c.classList.toggle('on', on); c.querySelector('input').checked = on; });
     prepare(); trkAllUI();
   };
@@ -2335,8 +2334,7 @@ function trkAllUI() {
   const b = $('#trkAll');
   if (!b || !song) return;
   const used = [...new Set(song.notes.map(n => n.track))], every = used.every(i => sel.has(i));
-  b.textContent = every ? 'Tylko melodia' : 'Zaznacz wszystkie';
-  b.hidden = every && !(song.melody >= 0);
+  b.classList.toggle('on', every);  // wszystkie zaznaczone – przycisk podświetlony jak zaznaczona ścieżka
 }
 
 /* ---------------- katalog utworów z internetu ----------------
