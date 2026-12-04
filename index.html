@@ -600,7 +600,9 @@ function parseMidi(buf, title) {
         else if (type === 0x03 && !name) name = text(p, l);
         p += l; if (type === 0x2F) break;
       } else if (st === 0xF0 || st === 0xF7) {
-        p += vlq();
+        // najpierw długość, potem przesunięcie: `p += vlq()` czyta stare p przed vlq() i gubi bajt długości –
+        // parser rozjeżdża się po każdym SysEx (np. reset GS/XG), a przerwy rosną do kilkunastu minut
+        const sl = vlq(); p += sl;
       } else {
         const hi = st & 0xF0, ch = st & 0x0F;
         const a = u8(); const b = (hi === 0xC0 || hi === 0xD0) ? 0 : u8();
@@ -638,13 +640,31 @@ function parseMidi(buf, title) {
     });
   });
   if (!notes.length) throw new Error('w pliku nie ma nut');
-  const ps = [...parts.values()].sort((a, b) => a.idx - b.idx);
+  trimTail(notes);
+  const ps =[...parts.values()].sort((a, b) => a.idx - b.idx);
   const tracks = ps.map(x => x.name);
   // instrument ścieżki = najczęstszy program (General MIDI 0–127) wśród jej nut
   const inst = ps.map(x => +Object.keys(x.pc).sort((a, b) => x.pc[b] - x.pc[a])[0]);
   // tempo na początku utworu (uderzenia na minutę) – też do doboru brzmienia
   const bpm = Math.round(60e6 / (map[0].us || 500000));
   return {title, tracks, inst, notes, drums, bpm, progs: Object.keys(firstProg).length > 0};
+}
+/* Śmieci na końcu pliku (część plików z internetu): kilka nut długo po końcu piosenki (np. 27 nut 46 minut później)
+   albo nuty bez Note Off, które „brzmią” jeszcze kilka minut po ostatniej nucie. Odcinamy samotny ogon po ponad
+   TAIL_GAP s ciszy (gdy to najwyżej 5% nut) i kończymy wszystkie nuty najpóźniej TAIL_HOLD s po ostatnim początku nuty. */
+const TAIL_GAP = 60, TAIL_HOLD = 8;
+function trimTail(notes) {
+  notes.sort((a, b) => a.start - b.start);
+  for (let cut = true; cut && notes.length > 1;) {
+    cut = false;
+    const lim = Math.max(1, Math.floor(notes.length * 0.05));
+    for (let i = notes.length - 1; i > 0 && notes.length - i <= lim; i--) {
+      if (notes[i].start - notes[i - 1].start > TAIL_GAP) { notes.length = i; cut = true; break; }
+    }
+  }
+  const stop = notes[notes.length - 1].start + TAIL_HOLD;
+  notes.forEach(n => { if (n.end > stop) n.end = Math.max(n.start + 0.05, stop); });
+  return notes;
 }
 /* ---------------- instrumenty i wybór melodii ----------------
    Nazwy instrumentów General MIDI (program 0–127), jak na stronach z plikami MIDI. */

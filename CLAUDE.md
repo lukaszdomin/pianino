@@ -73,6 +73,10 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
 - Główne części `index.html`:
   - wbudowane utwory: `makeSong()` + tablica `BUILTIN` (notacja `C4:1 D#4:0.5 R:2`, akordy przez `+`);
   - parser plików MIDI: `parseMidi()` – zwraca też `inst` (instrument General MIDI każdej ścieżki, najczęstszy program wśród jej nut);
+    **SysEx w pliku**: długość czytamy osobno (`const sl = vlq(); p += sl;`) – zapis `p += vlq()` gubił bajt i po każdym SysEx (reset GM/GS/XG)
+    parser wstawiał przerwę rzędu kilkunastu tysięcy ticków (do 4.12.2026: ~20% plików z Lakh i część z BitMidi trwała od kilkunastu minut do kilku godzin).
+    `trimTail()` na końcu: odcina samotny ogon po ponad `TAIL_GAP` (60) s ciszy, gdy to ≤5% nut, i kończy nuty najpóźniej `TAIL_HOLD` (8) s
+    po ostatnim początku nuty (nuty bez Note Off); `parseMidi()` zwraca nuty posortowane po `start`;
   - wybór ścieżek: `defaultTracks()` / `melodyTrack()` – utwory wbudowane i fortepian na dwie ręce (≤2 ścieżki fortepianu) → wszystkie ścieżki;
     piosenki z wieloma instrumentami → tylko melodia (`song.melody`, ⭐ przy ścieżce). Punkty: wysokość, brak akordów, granie przez cały utwór,
     instrument (Lead/dęte +, bas/pady/smyczki/efekty −) i nazwa ścieżki (Melody/Vocal mocno, Lead/Solo słabiej, Bass/Pad/Chords −).
@@ -230,7 +234,7 @@ Zasady:
 - Polskie nazwy nut w interfejsie: C, Cis, D, Dis, E, F, Fis, G, Gis, A, **B (= A#)**, **H (= B)**.
   W notacji `makeSong` używamy angielskich liter (B = H).
 
-## Stan (27.11.2026)
+## Stan (4.12.2026)
 
 Gotowe i działa:
 - 6 wbudowanych utworów: Wlazł kotek, Panie Janie, Mrugaj gwiazdko, Oda do radości, Dla Elizy (początek, obie ręce), Gama C-dur.
@@ -267,7 +271,7 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 |---|---|---|---|
 | Wikimedia Commons | ✅ `commons.wikimedia.org/w/api.php?...&origin=*`, `gsrsearch=filemime:audio/midi <zapytanie>` | ✅ `upload.wikimedia.org` | wolne licencje, głównie klasyka |
 | BitMidi | ✅ `bitmidi.com/api/midi/search?q=&page=` (15 na stronę, `pageTotal`) | ✅ `bitmidi.com/uploads/<id>.mid` | >100 tys. plików od internautów, licencje niejasne |
-| Lakh MIDI (clean) | ✅ u nas: `lakh.json` + szukanie w przeglądarce (20 na stronę) | ✅ `raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/<sha>/<Wykonawca>/<Tytuł>.mid` (CORS `*`) | 17 232 pliki, 2196 wykonawców, pop/rock/dance; zbiór C. Raffela CC-BY 4.0, pliki z internetu. Adres przypięty do commita `10c79f6`. Brak Better Off Alone. Część plików ma dziwnie długi czas (np. 75 min) – śmieci na końcu pliku |
+| Lakh MIDI (clean) | ✅ u nas: `lakh.json` + szukanie w przeglądarce (20 na stronę) | ✅ `raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/<sha>/<Wykonawca>/<Tytuł>.mid` (CORS `*`) | 17 232 pliki, 2196 wykonawców, pop/rock/dance; zbiór C. Raffela CC-BY 4.0, pliki z internetu. Adres przypięty do commita `10c79f6`. Brak Better Off Alone. Długie czasy (np. 75 min) to był głównie błąd parsera przy SysEx (naprawiony 4.12.2026); prawdziwe śmieci na końcu pliku odcina `trimTail()` |
 | Billboard (BiMMuDa) | ✅ u nas: `bimmuda.json` + `idxFind()` | ✅ `raw.githubusercontent.com/madelinehamilton/BiMMuDa/<sha>/bimmuda_dataset/<rok>/<miejsce>/<rok>_<miejsce>_full.mid` (CORS `*`) | ręcznie spisane **główne melodie** 5 największych singli roku z Billboard Year-End Hot 100, 1950–2024 (375 utworów; M. Hamilton i in., TISMIR 2024). Sama melodia, jedna ścieżka → 341 łatwe, 34 średnie. Miejsca bywają z literą (`2a`, `2b`). Adres przypięty do commita `d9b2222` |
 | Mutopia Project | ❌ brak CORS | ❌ | |
 | piano-midi.de | ❌ brak CORS (i tylko http) | ❌ | |
@@ -304,6 +308,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie (4.12.2026): „cascada-evacuate the dancefloor” (BitMidi 22347) w Pokazie – czas na suwaku ok. 3–4 min zamiast godziny,
+      muzyka od razu, bez długich przerw. Pliku nie dało się pobrać w sesji (BitMidi zablokowane), poprawka sprawdzona na 600 plikach z Lakh.
+      Poziom trudności zapisany wcześniej (`u.lvl`, `sk_levels`) liczył się ze złej długości – może się nie zgadzać, dopóki się go nie przeliczy.
 - [ ] Sprawdzić na iPadzie bibliotekę (27.11.2026): widok „Lista” (czy wiersze są wygodne do stukania), układ „Wykonawcy” na prawdziwych utworach
       (czy zgadywanie wykonawcy z BitMidi/Commons nie robi bałaganu), pasek liter – przesuwanie palcem w Web MIDI Browser, gwiazdki i rząd „Ulubione”.
       Pomysły: zwijanie sekcji wykonawców, „Ostatnio grane” jako drugi rząd, pasek liter podświetlający bieżącą sekcję przy przewijaniu.
@@ -359,6 +366,11 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 4.12.2026: **utwory w Pokazie trwały nawet godzinę** – błąd w `parseMidi()`: `p += vlq()` przy SysEx gubił bajt, parser się rozjeżdżał
+  i wstawiał wielominutowe przerwy (nuty dobre, tylko rozciągnięte). Na 600 losowych plikach z Lakh: 116 trwało ponad 10 min, 221 miało zły czas;
+  po poprawce czasy zgodne z biblioteką `mido`. Do tego `trimTail()` odcina śmieci na końcu pliku (samotne nuty po minucie ciszy, nuty bez Note Off);
+  testy w `smoke_test.py` (`parser_tests`, `sysex_midi()`).
 
 - 27.11.2026: **biblioteka łatwiejsza do przeszukania** – widok „Lista” (wąskie wiersze, domyślny) obok kafelków; „Układ: Najnowsze / Wykonawcy /
   Tytuły A–Z” z nagłówkami liter przyklejonymi u góry i podtytułami wykonawców z kilkoma utworami; pasek liter z boku (jak w Kontaktach);

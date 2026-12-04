@@ -253,6 +253,49 @@ async def hands_tests(page, check):
     check(r['melody'] == 'RRRRRRR', 'ręce: sama melodia – cała prawą ręką ' + r['melody'])
 
 
+def vlq(n):
+    out = [n & 0x7F]
+    n >>= 7
+    while n:
+        out.insert(0, (n & 0x7F) | 0x80)
+        n >>= 7
+    return bytes(out)
+
+
+def sysex_midi(tail_secs=0, hang=False):
+    """Format 0, 96 ticków na ćwierćnutę, 120 BPM (96 ticków = 0,5 s). SysEx na początku (reset GM i GS, jak w plikach z internetu)
+    i w środku, 16 nut co 0,5 s od 0,12 s (23 ticki po pierwszym SysEx) → koniec po 8,12 s. tail_secs: jedna samotna nuta tyle sekund po końcu (śmieci na końcu pliku);
+    hang: nuta bez Note Off, a koniec ścieżki 5 minut później."""
+    gm = bytes([0xF0, 0x05, 0x7E, 0x7F, 0x09, 0x01, 0xF7])
+    gs = bytes([0xF0, 0x0A, 0x41, 0x10, 0x42, 0x12, 0x40, 0x00, 0x7F, 0x00, 0x41, 0xF7])
+    ev = bytes([0x00]) + gm + bytes([0x17]) + gs + bytes([0x00, 0xC0, 81])
+    for i in range(16):
+        n = 60 + i % 12
+        if i == 8:
+            ev += bytes([0x00]) + gs
+        ev += bytes([0x00, 0x90, n, 90, 96, 0x80, n, 0])
+    if hang:
+        ev += bytes([0x00, 0x90, 50, 90])
+    if tail_secs:
+        ev += vlq(tail_secs * 192) + bytes([0x90, 70, 90, 48, 0x80, 70, 0])
+    ev += vlq(300 * 192 if hang else 0) + bytes([0xFF, 0x2F, 0x00])
+    return b'MThd' + struct.pack('>IHHH', 6, 0, 1, 96) + b'MTrk' + struct.pack('>I', len(ev)) + ev
+
+
+async def parser_tests(page, check):
+    """Czas utworu z pliku MIDI: SysEx nie rozjeżdża parsera (Pokaz trwał godzinę), śmieci na końcu pliku są odcięte."""
+    r = await page.evaluate("""(files) => files.map(f => { const s = parseMidi(new Uint8Array(f).buffer, 't');
+        const end = s.notes.reduce((m, n) => Math.max(m, n.end), 0), first = Math.min(...s.notes.map(n => n.start));
+        return {n: s.notes.length, first: +first.toFixed(2), end: +end.toFixed(2), inst: s.inst[0]}; })""",
+        [list(sysex_midi()), list(sysex_midi(tail_secs=600)), list(sysex_midi(tail_secs=20)), list(sysex_midi(hang=True))])
+    plain, tail, near, hang = r
+    check(plain['n'] == 16 and plain['first'] == 0.12 and 8 < plain['end'] <= 8.12, 'SysEx w pliku: 16 nut od 0,12 s do 8,1 s ' + str(plain))
+    check(plain['inst'] == 81, 'SysEx w pliku: instrument dalej czytany (Lead 2) ' + str(plain['inst']))
+    check(tail['n'] == 16 and tail['end'] <= 8.12, 'samotna nuta 10 minut po końcu odcięta ' + str(tail))
+    check(near['n'] == 17 and near['end'] > 27, 'nuta 20 s po końcu zostaje (to może być prawdziwe zakończenie) ' + str(near))
+    check(hang['n'] == 17 and hang['end'] <= 8.12 + 8.01, 'nuta bez Note Off nie brzmi 5 minut ' + str(hang))
+
+
 async def options_menu_tests(page, check):
     """Pasek odtwarzacza: na wierzchu tylko Start/cofnij/dalej/od początku/suwak, reszta w menu „Opcje”."""
     check(not await page.is_visible('#modeSeg') and not await page.is_visible('#speed') and not await page.is_visible('#viewSeg'),
@@ -889,6 +932,7 @@ async def main():
         check('Pomyłki 1' in await page.text_content('#stats'), 'liczy pomyłkę')
 
         await hands_tests(page, check)
+        await parser_tests(page, check)
         await view_tests(page, check)
         await demo_tests(page, check)
         await options_menu_tests(page, check)
