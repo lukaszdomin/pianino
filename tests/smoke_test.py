@@ -297,21 +297,22 @@ async def parser_tests(page, check):
 
 
 async def options_menu_tests(page, check):
-    """Pasek odtwarzacza: na wierzchu tylko Start/cofnij/dalej/od początku/suwak, reszta w menu „Opcje”."""
+    """Odtwarzacz w nagłówku: na wierzchu Start/cofnij/dalej/od początku/suwak, reszta w panelu „Opcje” z prawej strony."""
     check(not await page.is_visible('#modeSeg') and not await page.is_visible('#speed') and not await page.is_visible('#viewSeg'),
           'tryb, tempo i widok schowane w menu „Opcje”')
     for sel in ('#playBtn', '#restartBtn', '#prevBtn', '#nextBtn', '#pos', '#optsBtn'):
         check(await page.is_visible(sel), 'na wierzchu: ' + sel)
     lay = await page.evaluate("""() => { const t = document.querySelector('#transport').getBoundingClientRect(),
-        k = document.querySelector('#kbd').getBoundingClientRect(), r = document.querySelector('#right').getBoundingClientRect();
-        return {above: t.bottom <= k.top, inside: t.left >= r.left - 1 && t.right <= r.right + 1}; }""")
-    check(lay['above'] and lay['inside'], 'pływający odtwarzacz leży nad klawiaturą, w prawej kolumnie ' + str(lay))
+        h = document.querySelector('header').getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect();
+        return {inHeader: t.top >= h.top && t.bottom <= h.bottom, free: t.bottom <= v.top}; }""")
+    check(lay['inHeader'] and lay['free'], 'odtwarzacz w nagłówku, nie zasłania nut ' + str(lay))
     check(await page.get_attribute('#playBtn', 'aria-label') in ('Start', 'Pauza') and await page.query_selector('#playBtn svg'),
           'Start/Pauza: ikona i opis dla czytnika')
     await page.click('#optsBtn')
-    pop = await page.evaluate("""() => { const p = document.querySelector('#opts').getBoundingClientRect(),
-        b = document.querySelector('#optsBtn').getBoundingClientRect(); return p.bottom <= b.top && p.top >= 0; }""")
-    check(pop, 'menu „Opcje” otwiera się w górę i mieści na ekranie')
+    await page.wait_for_timeout(300)  # panel wjeżdża z boku
+    pop = await page.evaluate("""() => { const p = document.querySelector('#opts').getBoundingClientRect();
+        return Math.abs(p.right - innerWidth) < 2 && p.top <= 0 && p.bottom >= innerHeight - 1 && p.width <= 450; }""")
+    check(pop, 'panel „Opcje” wysuwa się z prawej strony, na całą wysokość')
     check(await page.is_visible('#modeSeg') and await page.is_visible('#speed') and await page.is_visible('#trUp')
           and await page.is_visible('#sound') and await page.is_visible('#viewSeg'), 'menu „Opcje” pokazuje wszystkie opcje')
     sum0 = await page.text_content('#optsSum')
@@ -321,10 +322,9 @@ async def options_menu_tests(page, check):
     check(await page.text_content('#optsSum') == sum0, 'transpozycja wraca do 0')
     await tap_outside(page)  # stuknięcie obok menu
     check(not await page.is_visible('#opts'), 'stuknięcie obok zamyka menu')
-    # w poziomie z pięciolinią mieści się pole „Zagraj” (bez przewijania)
-    fits = await page.evaluate("""() => { const n = document.querySelector('#now').getBoundingClientRect(),
-        p = document.querySelector('#player').getBoundingClientRect(); return n.bottom <= p.bottom + 1; }""")
-    check(fits, 'w poziomie (1180×820) z nutami pole „Zagraj” mieści się bez przewijania')
+    await page.click('#optsBtn')
+    await page.click('#closeOpts')
+    check(not await page.is_visible('#opts') and not await page.is_visible('#optsDim'), 'przycisk „×” zamyka panel')
 
 
 async def view_tests(page, check):
@@ -353,10 +353,10 @@ async def view_tests(page, check):
     check(await px(RIGHT) > 30 and await px(LEFT) == 0, 'wodospad: melodia (prawa ręka) pomarańczowa, bez lewej ręki')
     lay = await page.evaluate("""() => { const t = document.querySelector('#transport'), v = document.querySelector('#view').getBoundingClientRect(),
         k = document.querySelector('#kbd').getBoundingClientRect();
-        return {inView: t.parentNode.id === 'view', top: t.getBoundingClientRect().top - v.top, full: v.width >= innerWidth - 1,
+        return {inHeader: !!t.closest('header'), full: v.width >= innerWidth - 1,
                 tall: v.height / (k.top - document.querySelector('header').getBoundingClientRect().bottom)}; }""")
-    check(lay['inView'] and lay['top'] < 30 and lay['full'] and lay['tall'] > 0.65,
-          'wodospad: odtwarzacz u góry wodospadu, wodospad zajmuje większość ekranu ' + str(lay))
+    check(lay['inHeader'] and lay['full'] and lay['tall'] > 0.8,
+          'wodospad: odtwarzacz w nagłówku, wodospad zajmuje prawie cały ekran ' + str(lay))
     check(await page.evaluate("document.querySelectorAll('#felt i').length") >= 1, 'filc świeci nad zapalonym klawiszem')
     n0 = (await page.evaluate('steps[stepIdx].notes'))[0]
     check(await page.evaluate(f"""(() => {{ const g = kGeom.get({n0}), cv = document.querySelector('#viewCv');
@@ -380,6 +380,80 @@ async def view_tests(page, check):
     await page.click('#playBtn')
     await opt(page, '#modeSeg >> text=Czekaj na mnie')
     await page.click('#playBtn')
+
+
+async def look_tests(page, check):
+    """Wygląd z makiet D1–D5 (otwarta „Gama C-dur (obie ręce)”, właśnie zagrana bez pomyłek): gwiazdki i rekord, seria trafień,
+    „Bez nut” jako duże karty, efekty świetlne, klawiatura dopasowana do utworu, okładki i serduszka w bibliotece."""
+    r = await page.evaluate("""() => ({stars: document.querySelectorAll('#resStars .ico.on').length, best: S.best[song.id],
+        title: document.querySelector('#resTitle').textContent, next: document.querySelector('#nextSongBtn').textContent,
+        tiles: document.querySelectorAll('#resText > div').length})""")
+    check(r['stars'] == 3 and r['best'] and r['best']['stars'] == 3 and r['best']['pct'] == 100 and r['title'] == 'Brawo!' and r['tiles'] == 3,
+          'wynik: 3 gwiazdki za 100%, zapisany najlepszy wynik ' + str(r))
+    check(r['next'].startswith('Dalej: '), 'wynik: przycisk „Dalej: następny utwór” (%s)' % r['next'])
+    sc = await page.evaluate("(() => { good = 8; bad = 2; tHit.clear(); return scoreOf(); })()")
+    check(sc['pct'] == 80 and sc['stars'] == 1, 'gwiazdki: 80% → 1 gwiazdka ' + str(sc))
+    check(not await page.evaluate("saveBest({stars: 1, pct: 80, streak: 3})") and await page.evaluate("S.best[song.id].stars") == 3,
+          'słabszy wynik nie nadpisuje rekordu')
+    await page.evaluate("resetScore()")
+
+    # seria trafień i celność w rogu
+    await page.click('#playBtn')
+    check(await page.is_visible('#hud') and await page.text_content('#hudStreak') == '0', 'licznik serii widoczny podczas grania')
+    st = await page.evaluate('steps[stepIdx].notes')
+    for n in st:
+        await page.evaluate(f'__in.fire([0x90,{n},90]); __in.fire([0x80,{n},0])')
+    check(await page.text_content('#hudStreak') == str(len(st)) and await page.text_content('#hudPct') == '100%', 'trafienia zwiększają serię')
+    await page.evaluate('__in.fire([0x90,61,90]); __in.fire([0x80,61,0])')
+    check(await page.text_content('#hudStreak') == '0' and await page.evaluate('bestStreak') == len(st), 'pomyłka zeruje serię, najlepsza zostaje')
+
+    # „Bez nut”: duże karty dla każdej ręki i kolejka
+    await opt(page, '#viewSeg [data-view=off]')
+    await tap_outside(page)
+    cards = await page.eval_on_selector_all('#nowNotes .ncard', 'els => els.map(e => [e.className, e.querySelector("b").textContent])')
+    exp = await page.evaluate("(() => { const st = steps[stepIdx]; return ['L', 'R'].filter(h => st.notes.some(m => st.hands[m] === h)).length; })()")
+    check(len(cards) == exp and len(cards) >= 1 and all(c[1] for c in cards), 'bez nut: karta z nutą dla każdej ręki ' + str(cards))
+    check(await page.eval_on_selector_all('#nextNotes i', 'e => e.length') >= 1 and await page.is_visible('#nowNotes'), 'bez nut: kolejka następnych nut')
+    await opt(page, '#viewSeg [data-view=fall]')
+    await tap_outside(page)
+    check(await page.is_visible('#legend') and 'Lewa ręka' in await page.text_content('#legend'), 'wodospad: legenda kolorów rąk')
+    n0 = (await page.evaluate('steps[stepIdx].notes'))[0]
+    await page.evaluate(f'__in.fire([0x90,{n0},90]); __in.fire([0x80,{n0},0])')
+    check(await page.evaluate('sparks.length') >= 1, 'wodospad: iskry po trafieniu')
+
+    # efekty świetlne: wyłączenie chowa licznik i poświatę
+    await opt(page, '#fx')
+    r = await page.evaluate("({fx: S.fx, body: document.body.classList.contains('fx'), hud: document.querySelector('#hud').hidden})")
+    check(r == {'fx': False, 'body': False, 'hud': True}, 'efekty wyłączone: bez licznika i poświaty ' + str(r))
+    await page.click('#fx')
+    check(await page.evaluate('S.fx') and await page.evaluate("document.body.classList.contains('fx')"), 'efekty znowu włączone')
+
+    # klawiatura dopasowana do utworu
+    full = await page.evaluate('keyEls.size')
+    await page.click('#kbdFit')
+    r = await page.evaluate("({n: keyEls.size, lo: kRange && kRange.lo, hi: kRange && kRange.hi, lit: [...lit].every(m => keyEls.has(m)), step: stepIdx})")
+    check(r['n'] < full and r['lo'] <= 48 and r['hi'] >= 72 and r['lit'], 'klawiatura dopasowana: mniej klawiszy, wszystkie nuty utworu widać ' + str(r))
+    check('Klawiatura:' in await page.text_content('#legend'), 'wodospad: zakres dopasowanej klawiatury w legendzie')
+    await page.click('#kbdFit')
+    check(await page.evaluate('keyEls.size') == full and await page.evaluate('kRange') is None, 'cała klawiatura po wyłączeniu')
+    await tap_outside(page)
+    await opt(page, '#viewSeg [data-view=staff]')
+    await tap_outside(page)
+    if await page.evaluate('playing'):
+        await page.click('#playBtn')
+
+    # biblioteka: kolorowa okładka, gwiazdki za wynik, „Nowy”, filtr ulubionych
+    await go_home(page)
+    r = await page.evaluate("""() => { const c = [...document.querySelectorAll('#lib .song')].find(e => e.textContent.includes('Gama C-dur'));
+        return {stars: c.querySelectorAll('.sstars .ico.on').length, cov: c.style.getPropertyValue('--cov').includes('gradient'),
+                nowy: document.querySelectorAll('#lib .song .snew').length}; }""")
+    check(r['stars'] == 3 and r['cov'] and r['nowy'] >= 4, 'biblioteka: okładka w kolorze utworu, gwiazdki za wynik, „Nowy” przy nieukończonych ' + str(r))
+    await page.click('#libFavBtn')
+    r = await page.evaluate("({n: document.querySelectorAll('#lib .song').length, fav: Object.keys(S.fav).length, txt: document.querySelector('#lib').textContent.slice(0, 120)})")
+    check(r['n'] == r['fav'] and (r['fav'] or 'ulubionych' in r['txt']), 'filtr „Ulubione”: tylko ulubione ' + str(r))
+    await page.click('#libFavBtn')
+    check(not await page.evaluate('S.libFav') and await page.eval_on_selector_all('#lib .song', 'e => e.length') >= 6, 'filtr „Ulubione” wyłączony')
+    await page.click('#lib .song:has-text("Gama C-dur (obie ręce)")')
 
 
 async def loop_tests(page, check):
@@ -440,7 +514,7 @@ async def accomp_tests(page, check):
     view0 = await page.evaluate('S.view')
     await page.click('#optsBtn')
     check(await page.is_visible('#handOpt') and await page.is_hidden('#accOpt')
-          and await page.text_content('#handSeg button.on') == 'Obie', 'ręce: wybór widać przy utworze na dwie ręce (domyślnie obie)')
+          and await page.text_content('#handSeg button.on') == 'Obie ręce', 'ręce: wybór widać przy utworze na dwie ręce (domyślnie obie)')
     await page.click('#handSeg >> text=Prawa')
     r = await page.evaluate("""() => ({ns: ns.length, mine: ns.every(n => n.m >= 60 && n.h === 'R'), acc: acc.length,
         accL: acc.every(n => n.h === 'L'), steps: steps.length, saved: S.songHand[song.id]})""")
@@ -682,8 +756,8 @@ async def library_tests(page, check):
         return {h: sc.height, visible: r.length}; }""")
     check(box['visible'] >= 8, 'w poziomie (1180×820) widać co najmniej 8 kart ' + str(box))
     abba = await page.evaluate("""() => { const r = [...document.querySelectorAll('#lib .song')].find(e => e.querySelector('.tt').textContent === 'Dancing Queen');
-        return r ? r.querySelector('.sub').textContent : null; }""")
-    check(abba is not None and 'ABBA' in abba and 'Lakh' in abba and 'Łatwe' in abba, 'Lakh: tytuł, pod nim wykonawca, poziom i źródło ' + str(abba))
+        return r ? r.querySelector('.art').textContent + '|' + r.querySelector('.sub').textContent : null; }""")
+    check(abba is not None and abba.startswith('ABBA|') and 'Lakh' in abba and 'Łatwe' in abba, 'Lakh: wykonawca nad tytułem, poziom i źródło ' + str(abba))
     check(await page.evaluate("document.querySelectorAll('#lib .song .bars i.on').length") > 12, 'poziom pokazany kreskami')
     own = await page.evaluate("document.querySelector('#lib .song .sub').textContent")
     check('własny plik' in own, 'plik bez źródła opisany jako „własny plik” ' + own)
@@ -963,6 +1037,7 @@ async def main():
         check(await page.evaluate("document.querySelector('#result').classList.contains('open')"),
               'kończy utwór i pokazuje wynik')
         await page.click('#closeRes')
+        await look_tests(page, check)
         await loop_tests(page, check)
         await accomp_tests(page, check)
 
@@ -983,6 +1058,8 @@ async def main():
         check(r['hand'] and not r['accOpt'] and r['acc'] and 'pozostałe ścieżki' in r['why'],
               'piosenka: melodia moja, pozostałe ścieżki grają jako akompaniament ' + str(r))
         check(await page.text_content('#trkAll') == 'Zaznacz wszystkie', 'przycisk „Zaznacz wszystkie” przy ścieżkach')
+        await page.click('#optsBtn')
+        check(await page.is_visible('#trkOpt') and await page.is_visible('#tracks .chip'), 'ścieżki w panelu „Opcje”')
         await page.click('#trkAll')
         r = await page.evaluate("""() => ({sel: sel.size, on: document.querySelectorAll('#tracks .chip.on').length,
             acc: acc.length, mine: new Set(ns.map(n => n.track)).size, btn: document.querySelector('#trkAll').textContent})""")
@@ -1116,8 +1193,8 @@ async def main():
         check(await page.evaluate("userSongs.some(u => u.src === 'billboard:2016/1/2016_01_full.mid')"), 'hit z Billboardu trafia do „Moje utwory”')
         await page.click('#closeCatalog')
         row = await page.evaluate("[...document.querySelectorAll('#lib .song')].map(e => e.textContent).find(t => t.includes('Love Yourself'))")
-        check(row is not None and row.startswith('Love Yourself') and 'Justin Bieber' in row and 'Billboard' in row,
-              'Billboard: tytuł w 1. linii, wykonawca·źródło w 2. ' + str(row))
+        check(row is not None and row.startswith('Justin BieberLove Yourself') and 'Billboard' in row,
+              'Billboard: wykonawca nad tytułem, źródło ' + str(row))
 
         await page.evaluate("userSongs.length = 0; saveUser(); renderLib()")
         await open_catalog(page)
