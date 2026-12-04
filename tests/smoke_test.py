@@ -982,6 +982,16 @@ async def main():
             acc: acc.length > 0 && acc.every(n => n.h === 'A' && !sel.has(n.track)), why: document.querySelector('#accWhy').textContent})""")
         check(r['hand'] and not r['accOpt'] and r['acc'] and 'pozostałe ścieżki' in r['why'],
               'piosenka: melodia moja, pozostałe ścieżki grają jako akompaniament ' + str(r))
+        check(await page.text_content('#trkAll') == 'Zaznacz wszystkie', 'przycisk „Zaznacz wszystkie” przy ścieżkach')
+        await page.click('#trkAll')
+        r = await page.evaluate("""() => ({sel: sel.size, on: document.querySelectorAll('#tracks .chip.on').length,
+            acc: acc.length, mine: new Set(ns.map(n => n.track)).size, btn: document.querySelector('#trkAll').textContent})""")
+        check(r == {'sel': 3, 'on': 3, 'acc': 0, 'mine': 3, 'btn': 'Tylko melodia'},
+              '„Zaznacz wszystkie” zaznacza wszystkie ścieżki i gra je jako moje ' + str(r))
+        await page.click('#trkAll')
+        check(await page.evaluate('sel.size === 1 && sel.has(song.melody)') and
+              await page.eval_on_selector_all('#tracks .chip.on', 'els => els.length') == 1 and
+              await page.text_content('#trkAll') == 'Zaznacz wszystkie', '„Tylko melodia” wraca do samej melodii')
         await page.click('#tracks .chip >> text=Bass')
         check(await page.evaluate('sel.size') == 2, 'można dołączyć bas')
         await add_song(page, PIANO_MIDI, 'Fortepian')
