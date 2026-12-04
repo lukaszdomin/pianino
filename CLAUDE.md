@@ -215,12 +215,38 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     Ikony to wbudowane SVG (`class="ico"`, w kodzie `ICO_PLAY`, `ICO_SEARCH`, `ICO_SPK`, `ICO_STOP`, `ICO_STAR`), **bez emoji** w całej aplikacji
     (także katalog i ustawienia; melodia w ścieżkach oznaczona gwiazdką SVG), bez napisów wielkimi literami. Klawiatura z głębią (gradienty, „krawędź” klawisza), nad nią linia trafienia,
     świecący klawisz w kolorze ręki z poświatą. Status: „Keyboard połączony” z kropką, nazwa urządzenia w `title`;
-  - pasek odtwarzacza: pływająca „pigułka” `#transport` na dole prawej kolumny (`position:absolute` w `#right`): ⏮ Start/Pauza ⏭ ↺
-    (same ikony, `playUI()` zmienia ikonę i `aria-label`) i przycisk **Opcje** (`#optsBtn`) z podsumowaniem słowami
-    (`renderOpts()`: „Czekaj na mnie” / „W tempie 80%”, transpozycja, ikona głośnika, widok). Suwak `#pos` i krok są pod tytułem,
-    statystyki („Trafione / Pomyłki”, `#stats`) obok tytułu. Menu `#opts` to pływający panel otwierany **w górę** od przycisku
-    (`openOpts()` / `closeOpts()`): tryb, tempo, transpozycja, dźwięk z iPada, widok nut.
-    Zamyka się stuknięciem obok, Escape i przy obrocie ekranu. Smoke test klika w menu przez `opt(page, selektor)`.
+  - **odtwarzacz w nagłówku** (4.12.2026, makieta D2): `#transport` (⏮ Start/Pauza ⏭ ↺, same ikony, `playUI()`) stoi w `<header>` między
+    tytułem (`.ptop`: `#songTitle` + pod nim `#stats` „Trafione / Pomyłki”) a przyciskiem **Opcje** (`#optsBtn`, podsumowanie słowami w `#optsSum`,
+    `renderOpts()`: „Czekaj na mnie · Wodospad”, ręka, transpozycja, brzmienie). Odstęp `.hsp` centruje odtwarzacz (w pionie schowany).
+    Na ekranie grania status keyboardu to sama kropka (`body:not(.home) #status`). Suwak `#pos` to cienki pasek postępu pod nagłówkiem
+    (`#player`, kolor wypełnienia przez zmienną `--p` ustawianą w `showPosition()`). Nic nie zasłania nut.
+  - **Opcje = panel z prawej strony** (makieta D5): `<aside id="opts" class="sheet">` na całą wysokość, przewijany (`.sbody`), pod nim `#optsDim`
+    (przyciemnienie **od nagłówka w dół** – Start/Pauza działa przy otwartym panelu). `openOpts()` / `closeOpts()`; zamyka „×” (`#closeOpts`),
+    stuknięcie obok, Escape. Kolejno: Ćwiczę (`#handSeg`), Reszta utworu gra sama (`#accOpt`), **Ścieżki** (`#trkOpt` z `#tracks` – przeniesione
+    spod tytułu), Tryb (karty z opisem, `#modeSeg`), Widok (kafelki z ikonami, `#viewSeg`), Tempo, Transpozycja, przełączniki (`.tgl` =
+    `<input type=checkbox role=switch>` wyglądający jak przełącznik iOS): Zapętl utwór (`#loop`), **Efekty świetlne** (`#fx`, `S.fx`),
+    **Klawiatura dopasowana do utworu** (`#kbdFit`, `S.kbdFit`), Dźwięk z iPada (`#sound`); na końcu Brzmienie. Smoke test klika przez `opt(page, selektor)`.
+  - **Efekty świetlne** (`S.fx`, domyślnie wł., klasa `body.fx`): poświata w kolorach rąk pod wodospadem (CSS na `#view.fall`, tory czarnych klawiszy
+    półprzezroczyste) i pod pięciolinią; w `drawFall()` smuga światła nad zapalonymi klawiszami, paski z gradientem (jaśniejsze u góry), poświatą
+    i obwódką (`hexA()`, `mixW()`); **iskry po trafieniu** (`spark()` z `scoreHit()`, `sparks`, `drawSparks()`, `SPARK_LIFE` 0,8 s; co 10 z rzędu większe;
+    w trybie „Czekaj” animuje je `fxTick()`). **Seria trafień** `#hud` (prawy górny róg): `streak` (pomyłka zeruje), celność; `hud()` z `updateStats()`.
+    Bez efektów: zwykłe paski, bez licznika i konfetti. Legenda `#legend` (lewy górny róg wodospadu, `renderLegend()`): kolory rąk + zakres klawiatury.
+  - **Klawiatura dopasowana do utworu** (`S.kbdFit`, domyślnie wył.): `fitRange()` – zakres nut `ns` + `acc` z zapasem 2 półtonów, co najmniej 2 oktawy,
+    na białych klawiszach, w granicach `S.low`…`high()`; `kRange` używa `keyGeom()`; `applyFit()` (z `prepare()` i przełącznika) przebudowuje
+    `buildKbd()`. Światła na keyboardzie bez zmian.
+  - **„Bez nut”** (makieta D3): `#now` obok `#player` w `#right` – „Zagraj teraz”, duża karta `.ncard` dla każdej ręki (litera, oktawa, „nisko/środek/wysoko”,
+    zielona po trafieniu), pod spodem kolejka 7 następnych kroków (`#nextNotes i`, kolor ręki). `updateNow()` buduje HTML tylko w widoku „Bez nut”
+    i tylko przy zmianie (`nowKey`).
+  - **Wynik i gwiazdki** (makieta D4): `scoreOf()` → `{pct, stars, streak}`: „Czekaj” – celność; „W tempie” – mniejsza z celności i części nut utworu,
+    które zagrałem (`tHit`). Gwiazdki `STAR_PCT` = 50/85/95%. `saveBest()` zapisuje najlepszy wynik w `S.best[id]` (`{stars, pct, streak, at}`;
+    też po każdej rundzie pętli); „Nowy rekord”, gdy pobity wcześniejszy. `showResult()`: gwiazdki, tytuł (Ćwicz dalej / Dobrze! / Świetnie! / Brawo!),
+    celność, najdłuższa seria, czas, trafione/pomyłki, ile do następnej gwiazdki, „Jeszcze raz” i **„Dalej: następny utwór”** (`nextSongItem()` – następna
+    karta z `libOrder`, czyli kolejności w bibliotece). `confetti()` przy ≥2 gwiazdkach (z efektami). `resetScore()` zeruje liczniki i serię.
+  - **Biblioteka** (makieta D1): okładka karty w kolorze utworu (`hueOf()` z wykonawcy i tytułu → `coverVars()`: `--cov` gradient, `--acc` kolor
+    wykonawcy), miniatura melodii białymi kreskami; wykonawca **nad** tytułem (`.art` przed `.tt`); w `.meta` poziom, **gwiazdki za wynik** albo „Nowy”
+    (`starsHtml()`), źródło (tylko w widoku „Lista”). **Ulubione = serduszko** (`icoFav()`), filtr „Ulubione” (`#libFavBtn`, `S.libFav`).
+    „Graj dalej” (`renderResume()`): okładka w kolorze utworu, poświata tego koloru w tle biblioteki (`--glow` na `#home`), pasek postępu,
+    duży pomarańczowy „Graj dalej” i „Od początku” (`#resumeRestart`). Logo w nagłówku (klawisze SVG).
 
 ## Jak pracujemy
 
@@ -242,6 +268,9 @@ Zasady:
 Gotowe i działa:
 - 6 wbudowanych utworów: Wlazł kotek, Panie Janie, Mrugaj gwiazdko, Oda do radości, Dla Elizy (początek, obie ręce), Gama C-dur.
 - Utwory MIDI z Katalogu z wyborem ścieżek (rąk). Ręczne wgrywanie plików usunięte – wcześniej wgrane pliki dalej są w bibliotece („własny plik”).
+- **Nowy wygląd z makiet D1–D5** (4.12.2026): kolorowe okładki utworów, gwiazdki za wynik, serduszka zamiast gwiazdek przy ulubionych;
+  odtwarzacz w nagłówku; seria trafień i iskry w wodospadzie (przełącznik „Efekty świetlne”); „Bez nut” jako duże karty; ekran końca utworu
+  z gwiazdkami, rekordem, konfetti i „Dalej: następny utwór”; Opcje w panelu z prawej strony; opcjonalnie klawiatura dopasowana do utworu.
 - Wygląd „Scena” w palecie „Noc” (granat i indygo; prawa ręka pomarańczowa, lewa niebieska – w tym kolorze świeci to, co zagrać). Osobny ekran biblioteki: „Graj dalej”, karty z miniaturą melodii
   i poziomem, filtr poziomu, „Edytuj” do usuwania, jedna wyszukiwarka dla własnych utworów i katalogu.
 - Tryby „Czekaj na mnie”, „W tempie” (25–150%) i **„Pokaz”** (aplikacja sama gra utwór na keyboardzie, klawisze się wciskają, wodospad), transpozycja, dźwięk z iPada, przewijanie, statystyki trafień.
@@ -311,6 +340,11 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie nowy wygląd (4.12.2026, makiety D1–D5 w https://claude.ai/artifact/PsCLH8WKuvSDmZbxqmCrvp):
+      czy wodospad z efektami jest płynny (iskry, poświata; jeśli przycina – wyłączyć „Efekty świetlne” i dać znać), czy nagłówek mieści się w pionie
+      (tytuł, odtwarzacz, przycisk Opcji), czy panel Opcji wygodnie się przewija palcem, czy przełączniki działają w Web MIDI Browser,
+      czy progi gwiazdek (50/85/95%) są dobre, czy „Klawiatura dopasowana do utworu” pomaga, czy raczej myli z prawdziwym keyboardem.
+      Pomysły: dźwięk przy gwiazdkach/rekordzie, iskry też na pięciolinii, odznaki (10 utworów na 3 gwiazdki), historia wyników utworu.
 - [ ] Sprawdzić na iPadzie (4.12.2026): „cascada-evacuate the dancefloor” (BitMidi 22347) w Pokazie – czas na suwaku ok. 3–4 min zamiast godziny,
       muzyka od razu, bez długich przerw. Pliku nie dało się pobrać w sesji (BitMidi zablokowane), poprawka sprawdzona na 600 plikach z Lakh.
       Poziom trudności zapisany wcześniej (`u.lvl`, `sk_levels`) liczył się ze złej długości – może się nie zgadzać, dopóki się go nie przeliczy.
@@ -369,6 +403,13 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 4.12.2026: **nowy wygląd z makiet D1–D5** (Łukasz: „design mało atrakcyjny”, wybrał wszystkie warianty): biblioteka z kolorowymi okładkami,
+  wykonawcą nad tytułem, gwiazdkami za najlepszy wynik i „Nowy”, serduszka i filtr „Ulubione”, „Graj dalej” z poświatą; odtwarzacz w nagłówku,
+  pasek postępu; seria trafień i celność w rogu, iskry po trafieniu, paski z gradientem i poświatą (przełącznik „Efekty świetlne”);
+  „Bez nut” jako duże karty dla każdej ręki z kolejką; ekran końca utworu z gwiazdkami, rekordem, konfetti i „Dalej: następny utwór”;
+  Opcje jako panel z prawej strony z przełącznikami, ścieżki przeniesione do Opcji; „Klawiatura dopasowana do utworu”;
+  testy w `smoke_test.py` (`look_tests`, przepisane testy układu).
 
 - 4.12.2026: przycisk **„Zaznacz wszystkie”** przy wyborze ścieżek – zawsze ten sam napis, ścieżki zostają do wyboru pojedynczo; test w `smoke_test.py`.
 
