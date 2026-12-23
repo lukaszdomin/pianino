@@ -248,6 +248,26 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     „Graj dalej” (`renderResume()`): okładka w kolorze utworu, poświata tego koloru w tle biblioteki (`--glow` na `#home`), pasek postępu,
     duży pomarańczowy „Graj dalej” i „Od początku” (`#resumeRestart`). Logo w nagłówku (klawisze SVG).
 
+  - **Wygląd „Światło”** (23.12.2026, makieta H w https://claude.ai/artifact/PsCLH8WKuvSDmZbxqmCrvp; **zastępuje paletę „Noc” i układ biblioteki opisany wyżej**):
+    prawie czarne tło, światło w kolorze utworu, przezroczyste „szklane” pigułki (`.pill`, `--glass`, `--gline`), czcionka **Geist**. Kolory rąk: `--right` #ff7a45 (koral),
+    `--left` #3aa0ff, `--miss` #ff2e74. Style wyglądu są w bloku „wygląd „Światło”” na końcu `<style>` i nadpisują wcześniejsze.
+    - **Dwie zakładki** (`#homeTabs`, `setTab()`, `homeTab`, klasa `body.tstart`): **Start** (`#start`) i **Biblioteka** (`#home`). Po starcie aplikacji – Start;
+      „‹” z grania wraca do tej zakładki, z której otwarto utwór. Pisanie w wyszukiwarce przełącza na Bibliotekę.
+    - **Start** = karuzela okładek 3D (`#flow`, obiekt `flow`): `renderStart()` układa listę (ostatnio grany, ulubione, najnowsze, wbudowane – w kółko), `renderFlow()` trzyma
+      w DOM tylko kilka kart wokół środka (`flow.els`: numer → element), przesuwanie palcem, stuknięcie obok = na środek, stuknięcie w środkową = graj.
+      `renderHero()`: tytuł, postęp z `S.last`, wybór **Posłuchaj / Prawa / Lewa / Obie** (sama melodia: Posłuchaj / Ćwicz; `twoHands()`, dla pobranych zapisane w `u.hb`),
+      „Graj” / „Graj dalej” (`#heroPlay`) i „Od początku” (`#resumeRestart`). `heroStart()` ustawia tryb i rękę, otwiera utwór i **od razu startuje**.
+      „Posłuchaj” = Pokaz; `S.prac` pamięta tryb ćwiczenia, do którego wracamy. Dawny kafelek `#resume` usunięty.
+    - **Okładki** `paintCover(cv, {title, artist, roll}, px)`: świetlne linie na poświacie, kolor z `hueOf()`, 3 kształty, fala idzie za melodią. W bibliotece `lazyCover()`
+      (IntersectionObserver) maluje tylko widoczne karty i zwalnia pozostałe. Domyślnie okładki (`S.libView: 'grid'`), „Lista” dalej do wyboru.
+    - **Wodospad 3D** (`S.fall3d`, domyślnie wł., klasa `body.d3`, `is3d()`): `drawFall3()` – te same nuty co `drawFall()`, w perspektywie (`P(x, z)`, z = 0 zgadza się z klawiaturą,
+      5 s do przodu, `F3`), kolory `C3`; scena sięga pod przezroczysty nagłówek (`#view{margin-top:-106px}` = nagłówek 64 + suwak 42). Przełącznik **3D / 2D**: na ekranie grania
+      (`#topl .dimseg`) i w Opcje → Widok (`#dimOpt`), `setDim()`. 2D = dawny `drawFall()`. Iskry w 3D: `drawSparks3()` (snop, pierścień, iskry; w Pokazie też).
+      **Wydajność**: tło raz (`bg3()`), światła z gotowych obrazków (`glow3()`), bez `shadowBlur`; `fps3()` mierzy klatki i przy >26 ms zmniejsza rozdzielczość (`F3.lvl` 0–3,
+      na końcu wyłącza iskry i snopy); dziennik „WODOSPAD 3D: … ms na klatkę”.
+    - Legenda nad wodospadem (`renderLegend()`) jest też **wyborem ręki** (`setHand()`; w Pokazie sama legenda). W 3D seria trafień stoi na środku nad horyzontem.
+    - Stare ustawienia: raz (`S.lookVer: 3`) włączany wodospad 3D i okładki.
+
 ## Jak pracujemy
 
 1. Łukasz zaczyna nową rozmowę od zdania „Pracujemy nad lukaszdomin/pianino” i pisze, co chce zmienić.
@@ -263,9 +283,11 @@ Zasady:
 - Polskie nazwy nut w interfejsie: C, Cis, D, Dis, E, F, Fis, G, Gis, A, **B (= A#)**, **H (= B)**.
   W notacji `makeSong` używamy angielskich liter (B = H).
 
-## Stan (4.12.2026)
+## Stan (23.12.2026)
 
 Gotowe i działa:
+- **Nowy wygląd „Światło”** (23.12.2026): ekran startowy z karuzelą okładek i „Graj” jednym stuknięciem, biblioteka z okładkami, **wodospad 3D z przełącznikiem 2D**,
+  wybór ręki na ekranie grania. Na iPadzie jeszcze niesprawdzone.
 - 6 wbudowanych utworów: Wlazł kotek, Panie Janie, Mrugaj gwiazdko, Oda do radości, Dla Elizy (początek, obie ręce), Gama C-dur.
 - Utwory MIDI z Katalogu z wyborem ścieżek (rąk). Ręczne wgrywanie plików usunięte – wcześniej wgrane pliki dalej są w bibliotece („własny plik”).
 - **Nowy wygląd z makiet D1–D5** (4.12.2026): kolorowe okładki utworów, gwiazdki za wynik, serduszka zamiast gwiazdek przy ulubionych;
@@ -340,6 +362,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie wygląd „Światło” (23.12.2026): płynność wodospadu 3D (w dzienniku „WODOSPAD 3D: … ms na klatkę”), przesuwanie karuzeli palcem,
+      czy „Graj” ze startu odblokowuje dźwięk, przewijanie okładek przy wielu utworach, czy daleka nuta w 3D jest czytelna z pulpitu.
+      Pomysły: 3D bliżej / dalej (regulacja `F3.secs`), pięciolinia i „Bez nut” w kolorze utworu, katalog w stylu okładek.
 - [ ] Sprawdzić na iPadzie nowy wygląd (4.12.2026, makiety D1–D5 w https://claude.ai/artifact/PsCLH8WKuvSDmZbxqmCrvp):
       czy wodospad z efektami jest płynny (iskry, poświata; jeśli przycina – wyłączyć „Efekty świetlne” i dać znać), czy nagłówek mieści się w pionie
       (tytuł, odtwarzacz, przycisk Opcji), czy panel Opcji wygodnie się przewija palcem, czy przełączniki działają w Web MIDI Browser,
@@ -403,6 +428,10 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 23.12.2026: **wygląd „Światło”** (Łukasz: „aplikacja ma być ciekawa, nowoczesna”; płaskie makiety E–G odrzucone, wybrany kierunek H „podoba mi się widok 3D”,
+  2D ma zostać jako opcja): ekran startowy z karuzelą okładek 3D, okładki ze świetlnych linii, wodospad 3D / 2D, wybór ręki na ekranie grania, ciemna neutralna paleta,
+  czcionka Geist; testy `start_tests`, `view3d_tests` w `smoke_test.py`.
 
 - 4.12.2026: **nowy wygląd z makiet D1–D5** (Łukasz: „design mało atrakcyjny”, wybrał wszystkie warianty): biblioteka z kolorowymi okładkami,
   wykonawcą nad tytułem, gwiazdkami za najlepszy wynik i „Nowy”, serduszka i filtr „Ulubione”, „Graj dalej” z poświatą; odtwarzacz w nagłówku,
