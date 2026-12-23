@@ -278,6 +278,7 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     - **Poziom** = poziom **samej melodii** (`melLevel()`, tego, co domyślnie ćwiczę); w panelu też poziom całości. Wyniki z internetu liczy w tle `catInfo()` (`sk_levels`: `{l, m, t, d, k}`).
       W bibliotece tak samo: `u.ml`, `uLvl(u)`; starsze utwory uzupełnia raz `mlOldSongs()`.
     - **Panel** `renderDet()`: wersje z odsłuchem, **„Zagraj teraz”** (`catPlay()`: pobiera, otwiera, startuje) i „Dodaj”. W poziomie po prawej, w pionie (<1000 px) wysuwa się z dołu.
+      Otwiera się **tylko po stuknięciu** w utwór; zamyka: „×”, drugie stuknięcie, stuknięcie obok, Escape, zmiana zakładki, „Zagraj teraz” (`catClose()`).
     - **Przeglądanie** `catRows(tab)`: Dla Ciebie (święta w grudniu, „Więcej: wykonawca”, łatwe hity, na fortepian), Hity, Pop i rock, Dance, Klasyka, Święta, Dla dzieci, Wykonawcy A–Z.
 
 ## Jak pracujemy
@@ -444,6 +445,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 23.12.2026: „Nowe utwory”: panel utworu w poziomie otwierał się sam i nie dało się go zamknąć – teraz tylko po stuknięciu i z „×”.
+  Łukasz potwierdził na iPadzie: nowy wygląd i wyszukiwarka działają płynnie.
 
 - 23.12.2026: **zakładka „Nowe utwory” zamiast okna Katalogu** (Łukasz: wyszukiwarka „trochę słaba”, wybrał wszystkie propozycje): literówki, jeden wiersz na utwór, popularność, poziom melodii
   (cały plik: 92% „Trudne”; sama melodia: 78% „Łatwe”) także w bibliotece, polskie nazwy, kategorie, „Zagraj teraz”; `lakh-info.json` i dwa skrypty w `tools/`; test `catalog_tests`.

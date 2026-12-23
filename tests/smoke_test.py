@@ -989,6 +989,16 @@ async def catalog_tests(page, check):
     n = await names()
     check(n[0] == 'ABBA – Dancing Queen' and len([x for x in n if 'Dancing Queen' in x]) == 1 and 'Wyniki dla Dancing Queen' in await page.text_content('.nres'),
           'literówka: „dancig queen” znajduje jeden wiersz „Dancing Queen” ' + str(n[:3]))
+    check(not await page.is_visible('#catDet'), 'szukanie samo nie otwiera panelu utworu')
+    for how, act in (('„×”', lambda: page.click('#detClose')), ('drugie stuknięcie w utwór', lambda: page.click('.cat >> nth=0')),
+                     ('stuknięcie obok', lambda: page.click('.nres > span')), ('Escape', lambda: page.keyboard.press('Escape'))):
+        await page.click('.cat >> nth=0')
+        opened = await page.is_visible('#catDet') and await page.is_visible('#detClose')
+        await act()
+        check(opened and not await page.is_visible('#catDet'), 'panel utworu (w poziomie) zamyka: ' + how)
+    await page.wait_for_function("!cat.busy", timeout=8000)
+    check(not await page.is_visible('#catDet'), 'zamknięty panel nie wraca, gdy dojdą wyniki z internetu')
+    await page.click('.cat >> nth=0')
     r = await page.evaluate("({n: cat.sel.vers.length, url: cat.sel.vers.map(v => v.url).find(u => u.endsWith('/ABBA/Dancing_Queen.mid') || u.includes('/ABBA/Dancing_Queen.')), m: cat.sel.vers[0].m, f: cat.sel.vers[0].f})")
     check(r['n'] > 3 and r['url'].startswith('https://raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/') and r['m'] == 1 and r['f'] == 3, 'wersje w panelu; melodia łatwa, całość trudna ' + str(r))
     q = await page.evaluate("""() => { const f = q => { const t = catTranslate(q), r = nxFind(t || q); return r.list.slice(0, 3).map(e => e.a + ' – ' + e.t); };
@@ -1022,6 +1032,7 @@ async def catalog_tests(page, check):
     check(r == {'t': 'ABBA – Dancing Queen', 'home': False, 'pv': '', 'mode': 'wait'} and HITS['lakh'] == 1, '„Zagraj teraz”: otwiera i startuje, plik pobrany raz ' + str(r) + str(HITS['lakh']))
     await page.click('#backBtn')
     check(await page.is_visible('#catalog') and await page.input_value('#catQ') == 'dancig queen', 'powrót z grania do wyników')
+    check(not await page.is_visible('#catDet'), 'po powrocie z grania panel jest zamknięty')
 
     # Billboard: hity z rokiem, sama melodia
     await page.fill('#catQ', 'ed sheeran')
