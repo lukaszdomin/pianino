@@ -220,34 +220,10 @@ body.fall.withView #kbd{height:25vh}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 30px;text-align:center;min-width:300px;box-shadow:var(--hl),var(--sh-lg)}
 .card h2{margin:0 0 6px;font-size:28px;font-family:var(--disp)}
 .catbtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--panel2);box-shadow:var(--hl),var(--sh-xs);border-color:#5d5d61;color:var(--text);font-size:15px;font-weight:700}
-#catalog{position:fixed;inset:3vh 3vw;background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:25;display:none;flex-direction:column;overflow:hidden;box-shadow:var(--hl),var(--sh-lg)}
-#catalog.open{display:flex}
-#catalog .top{padding:16px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-#catalog h2{margin:0;font-size:22px;font-family:var(--disp);display:flex;justify-content:space-between;align-items:center}
-#catForm{display:flex;gap:8px}
-#catQ{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;-webkit-user-select:text;user-select:text;-webkit-appearance:none}
-#catSugg{display:flex;flex-direction:column;gap:6px}
-#catSugg .sgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#catSugg .lbl{font-size:12px;color:var(--muted);min-width:118px}
-#catList{flex:1;overflow-y:auto;padding:8px 12px 12px;-webkit-overflow-scrolling:touch}
-.cat{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border-bottom:1px solid #303034}
-.cat .t{flex:1;min-width:0}
-.cat .t b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cat .t small{color:var(--muted);font-size:12px}
-.cat button{white-space:nowrap;min-width:110px}
-.cat button.have{background:#173826;border-color:var(--ok);color:var(--ok)}
-.cat .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.cat button.pv{min-width:0;display:inline-flex;align-items:center;gap:6px}
-#catLvlSeg button.l1{color:#7fe0ad} #catLvlSeg button.l2{color:#ffd84d} #catLvlSeg button.l3{color:#ff8f92} #catLvlSeg button.on{color:var(--bg)}
-.cat button.pv.on{border-color:var(--accent);color:var(--accent)}
-.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-right:6px;color:var(--text)}
-.badge.commons{border-color:#3d6fd1;color:#8fb2ff} .badge.bitmidi{border-color:#8a5cd6;color:#c3a6ff} .badge.lakh{border-color:#d1813d;color:#ffbf8f} .badge.billboard{border-color:#2f9e6e;color:#8fe0b9}
-#catMsg{color:var(--muted);font-size:14px;padding:14px 10px;text-align:center}
 .lvl{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-right:6px;color:var(--muted);white-space:nowrap}
 .lvl.l1{border-color:#2ec27e;color:#7fe0ad} .lvl.l2{border-color:#e0b100;color:#ffd84d} .lvl.l3{border-color:#e5484d;color:#ff8f92}
 .song .lvl{margin:0;font-size:10px;padding:0 6px}
 .song .src{font-size:11px}
-#catLvlSeg button{padding:7px 11px}
 #toast{position:fixed;left:50%;top:68px;transform:translateX(-50%);background:rgba(14,14,17,.94);border:1px solid var(--line);box-shadow:var(--sh-md);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:40;max-width:80vw;text-align:center}
 /* ===== wygląd z makiet D1–D5 (4.12.2026): kolorowe okładki, gwiazdki, efekty świetlne, odtwarzacz w nagłówku, Opcje z boku ===== */
 .brand{display:flex;align-items:center;gap:10px}
@@ -484,6 +460,82 @@ body.d3:not(.home) #toast{left:auto;right:16px;top:108px;transform:none;max-widt
 #lib.list .song .art{font-weight:400;color:#b9b9c2}
 .snew{background:rgba(255,255,255,.12);color:#f7f7fa;font-weight:600}
 .favcard{background:var(--glass);border-color:transparent;box-shadow:none;border-radius:16px}
+/* „Nowe utwory”: katalog z internetu jako trzecia zakładka (makieta I) */
+body:not(.home) #catalog,body:not(.tnew) #catalog,body.tnew #home,body.tnew #libIdx,body.tnew .hsearch{display:none}
+body.tnew #status{margin-left:auto}
+#catalog{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1240px;margin:0 auto;padding:8px 24px 0}
+.ntop{flex:none}
+.nsearch{height:60px;display:flex;align-items:center;gap:14px;padding:0 12px 0 24px;border-radius:99px;background:var(--glass);border:1px solid var(--gline)}
+.nsearch:focus-within{border-color:rgba(255,255,255,.4)}
+#catQ{flex:1;min-width:0;height:100%;padding:0;border:none;outline:none;background:none;font-size:21px;font-weight:500;-webkit-user-select:text;user-select:text;-webkit-appearance:none}
+#catQ::placeholder{color:#9a9aa4}
+#catClear{width:44px;height:44px;padding:0;border:none;background:none;display:flex;align-items:center;justify-content:center;color:#d0d0d6}
+#catClear[hidden]{display:none}
+.ncats{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ncats::-webkit-scrollbar,.nrow::-webkit-scrollbar{display:none}
+.ncats button,.nchip{flex:none;height:44px;padding:0 18px;border-radius:99px;background:var(--glass);border:1px solid var(--gline);font-size:15px;font-weight:550;white-space:nowrap}
+.ncats button.on,.nchip.on{background:#fff;border-color:#fff;color:#08080a}
+.nbody{flex:1;min-height:0;display:flex;gap:24px}
+#catList{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:28px;scrollbar-width:none}
+#catList::-webkit-scrollbar{display:none}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 8px}
+.nhead h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.nhead button{height:44px;padding:0 6px;background:none;border:none;color:#d0d0d6;font-size:15px;white-space:nowrap}
+.nsec+.nsec{margin-top:18px}
+.nrow{display:flex;gap:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -4px;padding:4px}
+.nrow .ncard2{flex:none;width:158px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px;padding:4px}
+.ncard2{padding:0;border:none;background:none;text-align:left;min-width:0;border-radius:20px}
+.ncov{position:relative;display:block;height:0;padding-bottom:100%;border-radius:20px;overflow:hidden;background:var(--cov)}
+.ncov canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.ncard2.on .ncov{box-shadow:0 0 0 2px #060607,0 0 0 4px #fff}
+.ncard2 b,.ncard2 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncard2 b{margin-top:9px;font-size:15.5px;font-weight:600} .ncard2 small{margin-top:1px;font-size:14px;color:#b9b9c2}
+.nmine{position:absolute;right:8px;bottom:8px;height:24px;display:flex;align-items:center;padding:0 9px;border-radius:99px;background:rgba(8,8,10,.78);font-size:12px;font-weight:600}
+.cat{width:100%;min-height:74px;display:flex;align-items:center;gap:14px;padding:8px 18px 8px 8px;border:none;border-radius:18px;background:none;text-align:left}
+.cat.on{background:rgba(255,255,255,.13)}
+.cat .ncov{width:58px;height:58px;padding:0;flex:none;border-radius:13px}
+.cat .t{flex:1;min-width:0}
+.cat .t b{display:block;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .t small{display:block;margin-top:2px;font-size:14px;color:#b9b9c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .lv{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;color:#d0d0d6}
+.nres{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:0 0 8px}
+.nres>span{font-size:16px} .nres>span b{font-weight:650}
+.nflt{display:flex;gap:8px;flex-wrap:wrap}
+#catLvlSeg button{height:36px;padding:0 13px;font-size:14px}
+.nflt .nchip{height:44px;padding:0 15px;font-size:14px}
+#catMsg{padding:16px 8px;font-size:15px;line-height:1.5;color:#b9b9c2;text-align:center}
+.nsub{margin:18px 8px 6px;font-size:15px;font-weight:600;color:#d0d0d6}
+.nmore{display:block;margin:12px auto;height:48px;padding:0 24px;border-radius:99px;background:var(--glass);border:1px solid var(--gline)}
+.ncredit{margin:26px 4px 0;font-size:13px;line-height:1.5;color:#9a9aa4} .ncredit a{color:#d0d0d6}
+.nart{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px}
+.nart button{height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border:none;border-radius:12px;background:none;font-size:16px;text-align:left}
+.nart span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .nart small{color:#9a9aa4;font-size:14px}
+#catDet{flex:none;width:384px;margin-bottom:18px;box-sizing:border-box;padding:22px;border-radius:30px;background:#151518;border:1px solid var(--gline);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+#catDet[hidden]{display:none}
+.dtop{display:flex;align-items:center;gap:16px} .dtop .ncov{width:104px;height:104px;padding:0;flex:none}
+.dtop h2{margin:0;font-size:24px;line-height:1.12;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dtop p{margin:5px 0 0;font-size:15px;color:#d0d0d6}
+.dlv{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:16px;color:#b9b9c2} .dtop+.dlv{margin-top:18px}
+.dlv b{font-weight:600;color:#f7f7fa;display:flex;align-items:center;gap:9px}
+.dver{margin:18px 0 8px;font-size:15px;font-weight:600}
+.dvers{display:flex;flex-direction:column;gap:6px}
+.dv{display:flex;align-items:center;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent}
+.dv.on{background:rgba(255,255,255,.13);border-color:#fff}
+.dv .pv{flex:none;width:52px;height:52px;padding:0;border:none;background:none;display:flex;align-items:center;justify-content:center;border-radius:14px}
+.dv .pv.on{color:var(--acc)}
+.dv .vs{flex:1;min-width:0;height:52px;padding:0 14px 0 2px;border:none;background:none;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:15px;font-weight:550}
+.dv .vs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .dv .vs small{flex:none;font-size:13.5px;font-weight:400;color:#b9b9c2}
+.dall{align-self:flex-start;height:44px;padding:0 6px;border:none;background:none;color:#d0d0d6;font-size:14px}
+.dact{display:flex;gap:10px;margin-top:auto;padding:16px 0 22px;position:sticky;bottom:-22px;margin-bottom:-22px;background:linear-gradient(180deg,rgba(21,21,24,0),#151518 14px)}
+#catPlay{flex:1.7;height:62px;border:none;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:650;background:var(--acc);color:#08080a;white-space:nowrap}
+#catAdd{flex:1;height:62px;padding:0 8px;border-radius:99px;background:var(--glass);border:1px solid var(--gline);font-size:15px;font-weight:550}
+#catPlay:disabled,#catAdd:disabled{opacity:.6}
+#detClose{position:absolute;right:12px;top:12px;display:none}
+@media (max-width:999px){
+  #catDet{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:78vh;margin:0;z-index:21;border-radius:30px 30px 0 0;padding:24px 24px 30px;box-shadow:0 -30px 80px rgba(0,0,0,.8)}
+  #detClose{display:flex} .dtop{padding-right:46px}
+}
 /* granie */
 #topl{position:fixed;top:108px;left:16px;z-index:7;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 body.home #topl,body:not(.fall) #topl{display:none}
@@ -511,7 +563,7 @@ body.d3 #kbd::after{display:none}
 .key.hitk{background:linear-gradient(180deg,#e9fff4 0%,#7ee3b1 60%)!important;box-shadow:0 0 34px 4px rgba(61,214,140,.55)!important}
 #transport #playBtn{box-shadow:none}
 /* panele */
-.sheet,.drawer,#catalog{background:#111114;border-color:var(--gline)}
+.sheet,.drawer{background:#111114;border-color:var(--gline)}
 .sheet{border-radius:28px 0 0 28px}
 .seg3,.stepper{background:rgba(255,255,255,.06)}
 .cards3 button,.tiles3 button,.tgls,#accOpt{background:rgba(255,255,255,.05);border-color:transparent}
@@ -521,8 +573,8 @@ body.d3 #kbd::after{display:none}
 .dimrow[hidden]{display:none}
 .dimrow .seg3{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:1300px){body.home #status{width:44px;padding:0;gap:0;justify-content:center;font-size:0}}
-@media (max-width:900px){#optsBtn{max-width:150px} .hsearch{flex-basis:165px;padding:0 12px} body.d3 #hud{top:104px} .hbtns .pill button{padding:0 18px;height:52px} #homeTabs button{padding:0 14px}}
-@media (max-width:700px){.brand{font-size:0} #homeTabs{left:64px;transform:none} .hsearch{flex-basis:110px} .hbtns .pill{flex-wrap:wrap;justify-content:center;border-radius:30px}}
+@media (max-width:900px){.brand{font-size:0;gap:0} body.home #homeTabs{left:70px;transform:none} #optsBtn{max-width:150px} .hsearch{flex-basis:165px;padding:0 12px} body.d3 #hud{top:104px} .hbtns .pill button{padding:0 18px;height:52px} #homeTabs button{padding:0 14px}}
+@media (max-width:700px){.brand{font-size:0} #homeTabs button{padding:0 11px;font-size:14px} .hsearch{flex-basis:110px} .hbtns .pill{flex-wrap:wrap;justify-content:center;border-radius:30px}}
 </style>
 </head>
 <body>
@@ -536,7 +588,7 @@ body.d3 #kbd::after{display:none}
     <button id="nextBtn" aria-label="Dalej" title="Dalej"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
     <button id="restartBtn" aria-label="Od początku" title="Od początku"><svg class="ico" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
   </div>
-  <nav id="homeTabs" class="pill" aria-label="Ekrany"><button type="button" data-tab="start">Start</button><button type="button" data-tab="lib">Biblioteka</button></nav>
+  <nav id="homeTabs" class="pill" aria-label="Ekrany"><button type="button" data-tab="start">Start</button><button type="button" data-tab="lib">Biblioteka</button><button type="button" data-tab="new">Nowe utwory</button></nav>
   <span class="hsp"></span>
   <label class="hsearch"><svg class="ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="libQ" type="search" placeholder="Szukaj utworu" autocomplete="off" enterkeyhint="search" aria-label="Szukaj utworu"></label>
   <button id="optsBtn" type="button" aria-expanded="false" aria-controls="opts" aria-label="Opcje"><span id="optsSum"></span><svg class="ico" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -548,6 +600,14 @@ body.d3 #kbd::after{display:none}
   <div id="aura" aria-hidden="true"></div>
   <div id="flow" tabindex="0" role="listbox" aria-label="Utwory – przesuń w bok, żeby wybrać"></div>
   <div id="hero"></div>
+</section>
+
+<section id="catalog" aria-label="Nowe utwory">
+  <div class="ntop">
+    <form id="catForm" class="nsearch" autocomplete="off"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="catQ" type="search" placeholder="Tytuł albo wykonawca" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Szukaj nowych utworów"><button type="button" id="catClear" aria-label="Wyczyść" hidden><svg class="ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+    <div id="catCats" class="ncats" role="group" aria-label="Kategorie"></div>
+  </div>
+  <div class="nbody"><div id="catList"></div><aside id="catDet" hidden aria-label="Wybrany utwór"></aside></div>
 </section>
 
 <section id="home">
@@ -716,33 +776,6 @@ body.d3 #kbd::after{display:none}
       <button type="button" class="primary" id="nextSongBtn"></button>
     </div>
   </div>
-</div>
-<div id="catalog">
-  <div class="top">
-    <h2>Katalog utworów <button id="closeCatalog" class="iconbtn" aria-label="Zamknij"><svg class="ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
-    <form id="catForm" autocomplete="off">
-      <input id="catQ" type="search" placeholder="Tytuł albo wykonawca, np. Chopin, ABBA, Ed Sheeran" enterkeyhint="search">
-      <button class="primary" type="submit">Szukaj</button>
-    </form>
-    <div class="row" style="gap:10px">
-      <div class="seg" id="catSrcSeg">
-        <button type="button" data-src="all">Wszystkie</button>
-        <button type="button" data-src="commons">Wikimedia</button>
-        <button type="button" data-src="bitmidi">BitMidi</button>
-        <button type="button" data-src="lakh">Lakh (pop)</button>
-        <button type="button" data-src="billboard">Hity (Billboard)</button>
-      </div>
-      <div class="seg" id="catLvlSeg">
-        <button type="button" data-lvl="0">Każdy poziom</button>
-        <button type="button" data-lvl="1" class="l1">Łatwe</button>
-        <button type="button" data-lvl="2" class="l2">Średnie</button>
-        <button type="button" data-lvl="3" class="l3">Trudne</button>
-      </div>
-      <label class="ctl"><input id="catMissing" type="checkbox"> Tylko te, których nie mam</label>
-    </div>
-    <div id="catSugg"></div>
-  </div>
-  <div id="catList"></div>
 </div>
 <div id="toast"></div>
 
@@ -1035,6 +1068,9 @@ function songLevel(s) {
               (black / ns_.length > 0.3 ? 1 : 0) + (tracks > 4 ? 1 : 0) + (stepsN > 1500 ? 1 : 0);
   return {lvl: pts <= 2 ? 1 : pts <= 5 ? 2 : 3, pts, dur, nps: +nps.toFixed(1), chord: +chord.toFixed(1), range, tracks, steps: stepsN};
 }
+/* poziom tego, co domyślnie ćwiczę (melodia piosenki albo obie ręce fortepianu) – cały plik z zespołem prawie zawsze wychodzi „Trudne” */
+function melLevel(s) { const tr = new Set(defaultTracks(s)), n = s.notes.filter(x => tr.has(x.track)); return songLevel(Object.assign({}, s, {notes: n.length ? n : s.notes})); }
+const uLvl = u => u.ml || u.lvl;
 const lvlBadge = l => l ? `<span class="lvl l${l}">${LEVELS[l]}</span>` : '';
 
 function toB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -2549,8 +2585,8 @@ async function songUrl(u) {
   if (u.url) return u.url;
   const s = u.src || '', i = s.indexOf(':'), kind = s.slice(0, i), rest = s.slice(i + 1), enc = x => encodeURIComponent(x);
   if (kind === 'bitmidi') return 'https://bitmidi.com/uploads/' + rest + '.mid';
-  if (kind === 'lakh') { await lakhLoad(); const j = rest.indexOf('/'); return lakhItem({artist: rest.slice(0, j), file: rest.slice(j + 1)}).url; }
-  if (kind === 'billboard') { await bbLoad(); return bbItem({path: rest}).url; }
+  if (kind === 'lakh') { await nxLoad(); const j = rest.indexOf('/'); return nx.repo.lakh + encodeURIComponent(rest.slice(0, j)) + '/' + encodeURIComponent(rest.slice(j + 1) + '.mid'); }
+  if (kind === 'billboard') { await nxLoad(); return nx.repo.billboard + rest; }
   if (kind === 'commons') {
     const j = await catFetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&pageids=' + enc(rest));
     const p = j.query && j.query.pages && j.query.pages[rest];
@@ -2665,6 +2701,13 @@ function rollOf(s) {
 }
 const bars = l => `<span class="bars" aria-hidden="true"><i${l >= 1 ? ' class="on"' : ''}></i><i${l >= 2 ? ' class="on"' : ''}></i><i${l >= 3 ? ' class="on"' : ''}></i></span>`;
 BUILTIN.forEach(s => { s.roll = rollOf(s); });
+// Poziom melodii dla utworów pobranych przed 23.12.2026 (po kilka naraz, po wczytaniu plików).
+function mlOldSongs() {
+  const todo = userSongs.filter(u => u.ml === undefined && (cache[u.id] || songBytes(u))).slice(0, 4);
+  if (!todo.length) return;
+  todo.forEach(u => { try { const l = melLevel(getUserSong(u)); u.ml = l ? l.lvl : 0; } catch (e) { u.ml = 0; } });
+  saveUser(); setTimeout(mlOldSongs, 60); if (userSongs.every(u => u.ml !== undefined || !(cache[u.id] || songBytes(u)))) renderLib();
+}
 // Miniatury utworów pobranych przed etapem 3: liczymy raz (po kilka naraz, żeby nie zamrozić ekranu) i zapisujemy.
 function rollOldSongs() {
   const todo = userSongs.filter(u => !u.roll && (cache[u.id] || songBytes(u))).slice(0, 4);
@@ -2747,7 +2790,8 @@ function paintCover(cv, it, n) {
 const covIO = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => {
   const cv = e.target; if (e.isIntersecting) { if (cv.width < 2) paintCover(cv, cv._it, S.libView === 'list' ? 120 : 260); } else cv.width = cv.height = 1;
 }), {root: $('#home'), rootMargin: '300px 0px'}) : null;
-function lazyCover(cv, it) { cv.width = cv.height = 1; cv._it = it; if (covIO) covIO.observe(cv); else setTimeout(() => paintCover(cv, it, 120), 0); }
+const covIO2 = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.width < 2) { paintCover(e.target, e.target._it, e.target._px || 220); covIO2.unobserve(e.target); } }), {root: $('#catList'), rootMargin: '200px'}) : null;
+function lazyCover(cv, it, io) { cv.width = cv.height = 1; cv._it = it; io = io || covIO; if (io) io.observe(cv); else setTimeout(() => paintCover(cv, it, 120), 0); }
 
 /* ---------------- ekran startowy: karuzela okładek 3D ----------------
    flow.items – najpierw ostatnio grany, potem ulubione, najnowsze i wbudowane (w kółko); flow.pos – który jest na środku (ułamek w trakcie przesuwania).
@@ -2757,14 +2801,17 @@ const flow = {items: [], pos: 0, els: new Map(), id: null};
 const flowMod = i => ((i % flow.items.length) + flow.items.length) % flow.items.length;
 const flowCur = () => flow.items[flowMod(Math.round(flow.pos))];
 function setTab(t) {
-  homeTab = t; document.body.classList.toggle('tstart', t === 'start');
+  if (homeTab === 'new' && t !== 'new') pvStop(true);
+  homeTab = t; document.body.classList.toggle('tstart', t === 'start'); document.body.classList.toggle('tnew', t === 'new');
   document.querySelectorAll('#homeTabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-pressed', b.dataset.tab === t); });
-  if (t === 'start') { libEditing = false; renderStart(); }
+  if (t !== 'lib') libEditing = false;
+  if (t === 'start') renderStart();
+  if (t === 'new') { nxLoad().catch(() => {}); renderCatalog(); }
 }
 document.querySelectorAll('#homeTabs button').forEach(b => b.onclick = () => { const e = libEditing; setTab(b.dataset.tab); if (e) renderLib(); });
 function renderStart() {
   const it = [], add = x => { if (!it.some(y => y.id === x.id)) it.push(x); }, us = userSongs.slice().reverse().map(u => {
-    const p = songParts(u); return {id: u.id, title: p.title, artist: p.artist, roll: u.roll, lvl: u.lvl, u, open: () => openUser(u)}; });
+    const p = songParts(u); return {id: u.id, title: p.title, artist: p.artist, roll: u.roll, lvl: uLvl(u), u, open: () => openUser(u)}; });
   const all = us.concat(BUILTIN.map(b => ({id: b.id, title: b.title, artist: '', roll: b.roll, lvl: b.lvl, b, open: () => selectSong(b)})));
   const last = S.last && all.find(x => x.id === S.last.id); if (last) add(last);
   all.filter(x => S.fav[x.id]).sort((a, b) => S.fav[b.id] - S.fav[a.id]).forEach(add);
@@ -2855,9 +2902,9 @@ function renderLib() {
   const favOnly = !!S.libFav, fb = $('#libFavBtn');
   fb.classList.toggle('on', favOnly); fb.setAttribute('aria-pressed', favOnly);
   const ok = (title, l, id) => (!lvl || l === lvl) && (!q || libNorm(title).includes(q)) && (!favOnly || id === undefined || !!S.fav[id]);
-  const users = userSongs.slice().reverse().filter(u => ok(u.title, u.lvl, u.id)).map(u => {   // najnowsze na górze
+  const users = userSongs.slice().reverse().filter(u => ok(u.title, uLvl(u), u.id)).map(u => {   // najnowsze na górze
     const p = songParts(u);
-    return {id: u.id, title: p.title, full: u.title, artist: p.artist, group: p.group, srcName: p.srcName, lvl: u.lvl, roll: u.roll,
+    return {id: u.id, title: p.title, full: u.title, artist: p.artist, group: p.group, srcName: p.srcName, lvl: uLvl(u), roll: u.roll,
       load: () => openUser(u), del: () => removeUserSong(u)};
   });
   const built = BUILTIN.filter(b => ok(b.title, b.lvl, b.id)).map(b => ({id: b.id, title: b.title, lvl: b.lvl, roll: b.roll, srcName: 'wbudowany',
@@ -2865,7 +2912,7 @@ function renderLib() {
   renderFavs(ok);
   const l = $('#lib'); if (covIO) covIO.disconnect(); l.innerHTML = ''; l.classList.toggle('list', view === 'list');
   if (!n && !q && !lvl && !favOnly) l.innerHTML = '<p class="libempty">Nie masz jeszcze pobranych utworów. Wpisz tytuł albo wykonawcę w polu u góry ' +
-    'albo otwórz <b>Katalog</b> przyciskiem „Dodaj z katalogu”. Na początek możesz zagrać utwory poniżej.</p>';
+    'albo otwórz zakładkę <b>Nowe utwory</b>. Na początek możesz zagrać utwory poniżej.</p>';
   else if (!users.length && !built.length) l.innerHTML = '<p class="libempty">Żaden utwór nie pasuje' + (q ? ' do „' + esc(raw) + '”' : '') +
     (lvl ? ' na poziomie „' + LEVELS[lvl] + '”' : '') + (favOnly ? ' wśród ulubionych (serduszko na karcie)' : '') + '.</p>';
   // sekcje: {name, count, letter, items}
@@ -2934,7 +2981,7 @@ function renderLib() {
 /* rząd „Ulubione” nad listą: ostatnio dodane do ulubionych pierwsze; te same filtry co lista */
 function renderFavs(ok) {
   const box = $('#favs'), items = [];
-  userSongs.forEach(u => { if (S.fav[u.id] && ok(u.title, u.lvl)) { const p = songParts(u); items.push({id: u.id, title: p.title, artist: p.artist, open: () => openUser(u)}); } });
+  userSongs.forEach(u => { if (S.fav[u.id] && ok(u.title, uLvl(u))) { const p = songParts(u); items.push({id: u.id, title: p.title, artist: p.artist, open: () => openUser(u)}); } });
   BUILTIN.forEach(b => { if (S.fav[b.id] && ok(b.title, b.lvl)) items.push({id: b.id, title: b.title, artist: 'wbudowany', open: () => selectSong(b)}); });
   items.sort((a, b) => S.fav[b.id] - S.fav[a.id]);
   box.hidden = !items.length; box.innerHTML = '';
@@ -2982,7 +3029,7 @@ function idxJump(y) {
 document.querySelectorAll('#libSortSeg button').forEach(x => x.onclick = () => { S.libSort = x.dataset.sort; saveS(); $('#home').scrollTop = 0; renderLib(); });
 document.querySelectorAll('#libViewSeg button').forEach(x => x.onclick = () => { S.libView = x.dataset.view; saveS(); renderLib(); });
 /* zapytanie z wyszukiwarki biblioteki → Katalog */
-function catFrom(q) { openCatalog(); $('#catQ').value = q; cat.q = q; $('#catQ').blur(); catSearch(false); }
+function catFrom(q) { setTab('new'); $('#catQ').blur(); catQuery(q); }
 $('#libEdit').onclick = () => { libEditing = !libEditing; renderLib(); };
 $('#libQ').oninput = () => { if (homeTab !== 'lib') setTab('lib'); renderLib(); };
 $('#libQ').onkeydown = e => {
@@ -2997,7 +3044,7 @@ function addUserSong(buf, title, src, url) {
   const parsed = parseMidi(buf, title);
   const id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6);
   parsed.id = id; parsed.src = src || ''; cache[id] = parsed;
-  const lv = songLevel(parsed), u = {id, title, lvl: lv ? lv.lvl : 0, roll: rollOf(parsed)};
+  const lv = songLevel(parsed), ml = melLevel(parsed), u = {id, title, lvl: lv ? lv.lvl : 0, ml: ml ? ml.lvl : 0, roll: rollOf(parsed)};
   if (src) u.src = src;
   if (url) u.url = url;
   songBuf[id] = buf; userSongs.push(u); saveUser(); renderLib();
@@ -3061,15 +3108,28 @@ function trkAllUI() {
    - BitMidi: ponad 100 tys. plików wgranych przez użytkowników, także muzyka rozrywkowa;
    - Lakh MIDI (pop do ok. 2010) i Billboard (melodie hitów 1950–2024): spisy u nas, pliki z GitHuba. */
 const CAT_NAMES = {commons: 'Wikimedia', bitmidi: 'BitMidi', lakh: 'Lakh', billboard: 'Billboard'};
-const CAT_SUGG = [
-  ['Klasyka', ['Für Elise', 'Chopin', 'Mozart', 'Bach', 'Satie', 'Canon in D', 'Turkish March']],
-  ['Nowe hity', ['Ed Sheeran', 'Justin Bieber', 'Taylor Swift', 'The Weeknd', 'Dua Lipa', 'Bruno Mars', 'Harry Styles', 'Billie Eilish']],
-  ['Pop i rock', ['ABBA', 'Queen', 'Beatles', 'Michael Jackson', 'Madonna', 'Elton John', 'Coldplay']],
-  ['Dance i techno', ['Better Off Alone', 'Eiffel 65', 'Darude', '2 Unlimited', 'Haddaway', 'Daft Punk', 'Jean Michel Jarre']],
-  ['Święta i dla dzieci', ['Jingle Bells', 'Silent Night', 'Twinkle']]
-];
+/* kategorie „Nowych utworów”: wykonawcy (tak jak w spisie) i gotowe zapytania do bibliotek w internecie */
+const CAT_TABS = [['you', 'Dla Ciebie'], ['hits', 'Hity 1950–2024'], ['pop', 'Pop i rock'], ['dance', 'Dance'], ['classic', 'Klasyka'], ['xmas', 'Święta'], ['kids', 'Dla dzieci'], ['artists', 'Wykonawcy A–Z']];
+const CAT_POP = ['ABBA', 'The Beatles', 'Queen', 'Michael Jackson', 'Madonna', 'Elton John', 'Bon Jovi', 'Metallica', 'Celine Dion', 'Mariah Carey', 'Backstreet Boys', 'U2', 'Roxette', 'Sting', 'Genesis', 'The Police', 'Eagles', 'Dire Straits'];
+const CAT_DANCE = ['2 Unlimited', 'Eiffel 65', 'Haddaway', 'Daft Punk', 'Darude', 'Corona', 'Culture Beat', 'Ace of Base', 'Dr. Alban', 'La Bouche', 'Captain Jack', 'Real McCoy', 'Snap', 'Technotronic', 'Scatman John', 'Vengaboys', 'Aqua', 'Alice Deejay', 'DJ BoBo', 'Modern Talking', 'Faithless', 'Robert Miles', 'Scooter', 'Bad Boys Blue', 'Fun Factory', 'Culture Club', 'Depeche Mode', 'Pet Shop Boys', 'Erasure', 'Jean-Michel Jarre', 'Jean Michel Jarre'];
+const CAT_CLASSIC = ['Ludwig van Beethoven', 'Frederic Chopin', 'Johann Sebastian Bach', 'Wolfgang Amadeus Mozart', 'Claude Debussy', 'Erik Satie', 'Antonio Vivaldi', 'Franz Schubert', 'Robert Schumann', 'Franz Liszt', 'Johannes Brahms', 'Scott Joplin', 'Edvard Grieg', 'Georges Bizet', 'Isaac Albeniz', 'Enrique Granados', 'Domenico Scarlatti', 'Gabriel Faure', 'Leo Delibes', 'Charles Gounod', 'Felix Mendelssohn', 'George Gershwin', 'Maurice Ravel', 'Modest Mussorgsky', 'Pyotr Ilyich Tchaikovsky', 'Sergei Rachmaninoff'];
+const CAT_XMAS = /christmas|\bxmas|jingle|silent night|\bnoel\b|rudolph|santa claus|winter wonderland|let it snow|holy night|feliz navidad/, CAT_XMAS_NO = /kinks christmas|believe in father/;
+const CAT_KIDS = /lullab|winnie|circle of life|can you feel the love|hakuna|mickey|sesame|pink panther|flintstones|muppet|chitty|yellow submarine|octopuss garden|puff the magic|la bamba|macarena|barbie girl|crocodile rock|over the rainbow|supercal|spoonful of sugar/;
+const CAT_CHIPS = {
+  classic: ['Für Elise', 'Canon in D', 'Turkish March', 'Moonlight Sonata', 'Ave Maria', 'Gymnopédie', 'Nocturne', 'Swan Lake'],
+  xmas: ['Silent Night', 'Jingle Bells', 'O Holy Night', 'Deck the Halls', 'Joy to the World', 'O Tannenbaum', 'We Wish You a Merry Christmas', 'Christmas carol'],
+  kids: ['Twinkle Twinkle', 'Happy Birthday', 'Frère Jacques', 'Old MacDonald', 'Mary Had a Little Lamb', 'London Bridge', 'Yankee Doodle', 'Brahms Lullaby'],
+  hits: ['Ed Sheeran', 'Justin Bieber', 'Taylor Swift', 'The Weeknd', 'Dua Lipa', 'Bruno Mars', 'Harry Styles'],
+  dance: ['Better Off Alone', 'Sandstorm', 'What Is Love', 'Blue (Da Ba Dee)', 'Axel F', 'Popcorn']
+};
+/* polskie nazwy → angielskie, bo biblioteki są po angielsku (klucze po lakhNorm(), dłuższe najpierw) */
+const CAT_PL = Object.entries({'cicha noc': 'silent night', 'dzwonki san': 'jingle bells', 'pada snieg': 'jingle bells', 'dzyn dzyn': 'jingle bells', 'biale swieta': 'white christmas', 'swieta noc': 'holy night', 'gwiazda betlejemska': 'star of bethlehem',
+  'koledy': 'christmas carol', 'koleda': 'christmas carol', 'dla elizy': 'fur elise', 'marsz turecki': 'turkish march', 'sonata ksiezycowa': 'moonlight sonata', 'ksiezycowa': 'moonlight', 'oda do radosci': 'ode to joy', 'cztery pory roku': 'four seasons', 'jezioro labedzie': 'swan lake',
+  'dziadek do orzechow': 'nutcracker', 'marsz weselny': 'wedding march', 'marsz zalobny': 'funeral march', 'nad pieknym modrym dunajem': 'blue danube', 'lot trzmiela': 'flight of the bumblebee', 'krol lew': 'lion king', 'sto lat': 'happy birthday',
+  'mrugaj gwiazdko': 'twinkle twinkle', 'panie janie': 'frere jacques', 'gwiezdne wojny': 'star wars', 'rozowa pantera': 'pink panther', 'nokturn': 'nocturne', 'polonez': 'polonaise', 'preludium': 'prelude', 'walc': 'waltz', 'mazurek': 'mazurka', 'etiuda': 'etude',
+  'kolysanka': 'lullaby', 'menuet': 'minuet', 'szopen': 'chopin', 'czajkowski': 'tchaikovsky', 'titanic': 'my heart will go on', 'dirty dancing': 'time of my life', 'top gun': 'take my breath away', 'jaskiniowcy': 'flintstones', 'piraci z karaibow': 'pirates of the caribbean',
+  'mission impossible': 'mission impossible', 'gdzie jest nemo': 'beyond the sea', 'plonie ognisko': 'camp fire'}).sort((a, b) => b[0].length - a[0].length);
 const CAT_MAX_BYTES = 1500000;
-const cat = {q: '', src: 'all', seq: 0, items: [], next: {}, busy: false, msg: '', loading: {}};
 
 function catClean(name) {
   let t = String(name).replace(/^(File|Plik):/i, '').replace(/\.(mid|midi|kar)$/i, '').replace(/_+/g, ' ');
@@ -3112,80 +3172,108 @@ async function catBitmidi(q, page) {
     url: 'https://bitmidi.com' + (r.downloadUrl || '/uploads/' + r.id + '.mid'), plays: r.plays, info: 'https://bitmidi.com' + (r.url || '')}));
   return {items, next: page + 1 < (res.pageTotal || 0) ? page + 1 : null};
 }
-/* Lakh MIDI Dataset, zbiór „clean” (Colin Raffel, CC-BY 4.0): ok. 17 tys. piosenek pop i rock
-   ułożonych jako Wykonawca/Tytuł.mid w repozytorium na GitHubie. GitHub nie ma wyszukiwarki z CORS,
-   więc spis nazw trzymamy u siebie w lakh.json (buduje go tools/lakh_index.py) i szukamy w przeglądarce.
-   Pliki pobieramy z raw.githubusercontent.com, adresem przypiętym do commita z lakh.json. */
-const LAKH_PAGE = 20;
-const lakh = {data: null, list: null, loading: null};
-const lakhNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
-function lakhLoad() {
-  if (lakh.list) return Promise.resolve(lakh.list);
-  if (!lakh.loading) lakh.loading = catFetch('lakh.json').then(d => {
-    const list = [];
-    d.a.forEach(([artist, titles]) => titles.forEach(file => {
-      const m = file.match(/^(.*)\.(\d+)$/), base = m ? m[1] : file, ver = m ? +m[2] + 1 : 1;
-      const a = catClean(artist), t = catClean(base);
-      list.push({artist, file, a, t, ver, na: lakhNorm(a), nt: lakhNorm(t)});
-    }));
-    lakh.data = d; lakh.list = list;
-    log('KATALOG: spis Lakh – ' + list.length + ' plików');
-    return list;
-  }).catch(e => { lakh.loading = null; throw e; });
-  return lakh.loading;
+/* Lakh MIDI Dataset, zbiór „clean” (Colin Raffel, CC-BY 4.0): ok. 17 tys. plików pop i rock ułożonych jako Wykonawca/Tytuł.mid na GitHubie;
+   Billboard Melodic Music Dataset (BiMMuDa, M. Hamilton i in., 2024): same melodie 5 największych hitów każdego roku 1950–2024.
+   Spisy nazw trzymamy u siebie (lakh.json, bimmuda.json – tools/…_index.py), a w lakh-info.json (tools/lakh_analyze.py, lakh_info.py)
+   policzone z góry: poziom melodii i całości, liczba ścieżek, czas, rodzaj, ocena wersji i poprawione nazwy wykonawców.
+   nxLoad() łączy wersje tego samego utworu w jeden wpis: {id, a, t, na, nt, w (słowa), vers (od najlepszej), n (ile plików), y (rok hitu)}. */
+const lakhNorm = s => String(s).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const nx = {list: null, map: new Map(), byWord: new Map(), vocab: [], artists: new Map(), loading: null, err: ''};
+const nxId = (na, nt) => na.split(' ').filter(w => w !== 'the' && w !== 'and').sort().join(' ') + '|' + nt;
+function nxLoad() {
+  if (nx.list) return Promise.resolve(nx.list);
+  if (!nx.loading) nx.loading = Promise.all([catFetch('lakh.json'), catFetch('lakh-info.json'), catFetch('bimmuda.json')]).then(([d, info, bd]) => {
+    const t0 = performance.now(), raw = 'https://raw.githubusercontent.com/', enc = encodeURIComponent;
+    const add = (a, t, na, it) => {
+      const nt = lakhNorm(t), id = nxId(na, nt);
+      let e = nx.map.get(id);
+      if (!e) { nx.map.set(id, e = {id, a, t, na, nt, w: [...new Set((na + ' ' + nt).split(' '))], vers: [], n: 0, y: 0}); }
+      it.title = e.a + ' – ' + e.t; e.vers.push(it); e.n++; return e;
+    };
+    const read = (s, i) => { const c = s.substr(i * 7, 7); return {m: +c[0], f: +c[1], t: parseInt(c[2], 36), d: parseInt(c.substr(3, 2), 36) * 5, k: c[5], sc: +c[6]}; };
+    // hity najpierw: mają najładniej zapisane tytuły i wykonawców
+    bd.s.forEach(([t, a, year, path], i) => {
+      const e = add(a, t, lakhNorm(a), Object.assign(read(info.b, i), {src: 'billboard:' + path, source: 'billboard', url: raw + bd.repo + '/' + bd.sha + '/bimmuda_dataset/' + path}));
+      e.y = year;
+    });
+    let i = 0;
+    d.a.forEach(([artist, files]) => {
+      const a = info.n[artist] || catClean(artist), na = lakhNorm(a);
+      files.forEach(file => {
+        const c = read(info.l, i++); if (c.k === 'x') return;
+        const src = 'lakh:' + artist + '/' + file, it = Object.assign(c, {src, source: 'lakh', url: raw + d.repo + '/' + d.sha + '/' + enc(artist) + '/' + enc(file + '.mid')});
+        const e = add(a, catClean(file.replace(/\.\d+$/, '')), na, it);
+        if (c.k === 'd') { e.vers.pop(); }   // ta sama wersja pod inną nazwą – liczy się tylko do popularności
+      });
+    });
+    nx.repo = {lakh: raw + d.repo + '/' + d.sha + '/', billboard: raw + bd.repo + '/' + bd.sha + '/bimmuda_dataset/'};
+    nx.list = [...nx.map.values()].filter(e => e.vers.length);
+    nx.list.forEach(e => {
+      e.vers.sort((x, y) => y.sc - x.sc);
+      e.w.forEach(w => { let l = nx.byWord.get(w); if (!l) nx.byWord.set(w, l = []); l.push(e); });
+      const k = nxId(e.na, ''), ar = nx.artists.get(k); if (ar) ar.list.push(e); else nx.artists.set(k, {a: e.a, na: e.na, list: [e]});
+    });
+    nx.artists.forEach(x => x.list.sort((p, q) => q.n - p.n));
+    nx.vocab = [...nx.byWord.keys()]; nx.err = '';
+    log('KATALOG: spis – ' + nx.list.length + ' utworów, ' + i + ' plików (' + Math.round(performance.now() - t0) + ' ms)');
+    if (cat.q) catLocal();   // zapytanie wpisane, zanim wczytał się spis
+    if (homeTab === 'new') renderCatalog();
+    return nx.list;
+  }).catch(e => { nx.loading = null; nx.err = e.message; if (homeTab === 'new') renderCatalog(); throw e; });
+  return nx.loading;
 }
-function lakhItem(e) {
-  const d = lakh.data, enc = x => encodeURIComponent(x);
-  const path = enc(e.artist) + '/' + enc(e.file + '.mid');
-  return {src: 'lakh:' + e.artist + '/' + e.file, source: 'lakh', title: e.a + ' – ' + e.t + (e.ver > 1 ? ' (wersja ' + e.ver + ')' : ''),
-          url: 'https://raw.githubusercontent.com/' + d.repo + '/' + d.sha + '/' + path,
-          info: 'https://github.com/' + d.repo + '/blob/' + d.sha + '/' + path};
-}
-// Szukanie w spisie trzymanym u nas (Lakh, Billboard): wszystkie słowa zapytania muszą wystąpić w wykonawcy lub tytule.
-function idxFind(list, q, page, size, toItem) {
-  const nq = lakhNorm(q), words = nq.split(' ').filter(Boolean);
-  if (!words.length) return {items: [], next: null};
-  const hits = [];
-  for (const e of list) {
-    const hay = e.na + ' ' + e.nt;
-    if (!words.every(w => hay.includes(w))) continue;
-    // najpierw dokładny tytuł, potem dokładny wykonawca, potem tytuł zaczynający się od zapytania
-    const rank = e.nt === nq ? 0 : e.na === nq || e.na === 'the ' + nq ? 1 : e.nt.startsWith(nq) ? 2 : 3;
-    hits.push({e, rank});
+/* odległość literówkowa (zamiana, wstawienie, usunięcie, przestawienie sąsiednich liter); > max → 9 */
+function typo(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return 9;
+  let pp = null, p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
+      if (pp && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1);
+      if (c[j] < best) best = c[j];
+    }
+    if (best > max) return 9;
+    pp = p; p = c;
   }
-  hits.sort((x, y) => x.rank - y.rank || (x.e.sort || 0) - (y.e.sort || 0) || x.e.na.localeCompare(y.e.na) || x.e.nt.localeCompare(y.e.nt) || (x.e.ver || 0) - (y.e.ver || 0));
-  const items = hits.slice(page * size, (page + 1) * size).map(h => toItem(h.e));
-  return {items, next: (page + 1) * size < hits.length ? page + 1 : null};
+  return p[b.length];
 }
-async function catLakh(q, page) {
-  return idxFind(await lakhLoad(), q, page, LAKH_PAGE, lakhItem);
+/* Szukanie w spisie: każde słowo zapytania musi pasować do słowa wykonawcy lub tytułu – dokładnie, początkiem („dan” → „dancing”)
+   albo z literówką (od 4 liter 1 błąd, od 7 – 2). Kolejność: trafność, dokładny wykonawca/tytuł, a potem popularność (ile jest wersji). */
+function nxFind(q) {
+  const nq = lakhNorm(q), ws = nq.split(' ').filter(Boolean); if (!ws.length || !nx.list) return {list: [], fix: ''};
+  const maps = ws.map(w => {
+    const mx = w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0, o = new Map(); let sure = false;
+    for (const v of nx.vocab) if (v === w) { o.set(v, 0); sure = true; } else if (v.startsWith(w)) { o.set(v, 0.35); if (w.length > 2) sure = true; }
+    if (mx) for (const v of nx.vocab) if (!o.has(v)) {
+      const l = typo(w, v, mx); if (l <= mx) o.set(v, (sure ? 2.5 : 1) + l * 0.5);
+      else if (!sure && v.length > w.length && w.length >= 5 && typo(w, v.slice(0, w.length), 1) <= 1) o.set(v, 2);
+    }
+    return o;
+  });
+  // zaczynamy od słowa, które pasuje do najmniejszej liczby utworów
+  const cand = maps.map(o => { const s = new Set(); o.forEach((_, v) => nx.byWord.get(v).forEach(e => s.add(e))); return s; }).sort((a, b) => a.size - b.size)[0];
+  const key = nxId(nq, ''), out = [];
+  cand.forEach(e => {
+    let s = 0; const hit = [];
+    for (const o of maps) { let b = 99, bw = ''; for (const w of e.w) { const v = o.get(w); if (v !== undefined && v < b) { b = v; bw = w; } } if (b === 99) return; s += b; hit.push([b, bw]); }
+    const aw = e.na.split(' '), full = e.nt === nq ? 1.2 : nxId(e.na, '') === key ? 1 : hit.every(h => aw.includes(h[1])) ? 0.7 : 0;
+    out.push({e, s, r: s - full - Math.min(12, e.n) * 0.06 - (e.y ? 0.25 : 0), hit});
+  });
+  out.sort((a, b) => a.r - b.r || b.e.n - a.e.n || (a.e.nt < b.e.nt ? -1 : 1));
+  // gdy najlepszy wynik ma literówkę, dokładne trafienia nie istnieją: podpowiadamy poprawną pisownię
+  let fix = '';
+  if (out.length && out[0].hit.some(h => h[0] >= 1)) { const b = out[0], aw = b.e.na.split(' '); fix = b.hit.every(h => aw.includes(h[1])) ? b.e.a : b.hit.every(h => b.e.nt.split(' ').includes(h[1])) ? b.e.t : b.e.a + ' ' + b.e.t; }
+  const lim = out.length ? Math.max(1.5, out[0].s + 1.2) : 0;
+  return {list: out.filter(x => x.s <= lim).map(x => x.e), fix};
 }
-/* Billboard Melodic Music Dataset (BiMMuDa, M. Hamilton i in., 2024): ręcznie spisane główne melodie
-   5 największych singli z rocznej listy Billboard Hot 100, 1950–2024 (Ed Sheeran, Justin Bieber, The Weeknd…).
-   Każdy plik to sama melodia (jedna ręka), więc dobrze nadaje się do nauki. Spis w bimmuda.json
-   (buduje go tools/bimmuda_index.py), pliki z raw.githubusercontent.com, adresem przypiętym do commita. */
-const bb = {data: null, list: null, loading: null};
-function bbLoad() {
-  if (bb.list) return Promise.resolve(bb.list);
-  if (!bb.loading) bb.loading = catFetch('bimmuda.json').then(d => {
-    // najnowsze hity najpierw (przy tym samym dopasowaniu)
-    const list = d.s.map(([t, a, year, path]) => ({t, a, year, path, sort: -year, na: lakhNorm(a), nt: lakhNorm(t)}));
-    bb.data = d; bb.list = list;
-    log('KATALOG: spis Billboard – ' + list.length + ' hitów');
-    return list;
-  }).catch(e => { bb.loading = null; throw e; });
-  return bb.loading;
+const nxArtist = a => { const x = nx.artists.get(nxId(lakhNorm(a), '')); return x ? x.list : []; };
+/* polskie nazwy w zapytaniu zamieniamy na angielskie; zwraca '' gdy nie ma czego */
+function catTranslate(q) {
+  let n = ' ' + lakhNorm(q) + ' ', ch = false;
+  for (const [pl, en] of CAT_PL) if (n.includes(' ' + pl + ' ')) { n = n.replace(' ' + pl + ' ', ' ' + en + ' '); ch = ch || pl !== en; }
+  return ch ? n.trim() : '';
 }
-function bbItem(e) {
-  const d = bb.data, path = 'bimmuda_dataset/' + e.path;
-  return {src: 'billboard:' + e.path, source: 'billboard', title: e.a + ' – ' + e.t, year: e.year, melodyOnly: true,
-          url: 'https://raw.githubusercontent.com/' + d.repo + '/' + d.sha + '/' + path,
-          info: 'https://github.com/' + d.repo + '/blob/' + d.sha + '/' + path};
-}
-async function catBillboard(q, page) {
-  return idxFind(await bbLoad(), q, page, LAKH_PAGE, bbItem);
-}
-const CAT_FN = {billboard: catBillboard, commons: catCommons, bitmidi: catBitmidi, lakh: catLakh};
 
 /* Poziom trudności wyników: pliki pobieramy w tle (po 3 naraz), liczymy poziom
    i zapamiętujemy go w localStorage (sk_levels), żeby kolejne wyszukiwania były od razu.
@@ -3197,29 +3285,37 @@ function catSaveLevels() {
   if (keys.length > 3000) keys.slice(0, keys.length - 3000).forEach(k => delete catA.res[k]);
   try { localStorage.setItem('sk_levels', JSON.stringify(catA.res)); } catch (e) {}
 }
-// 1–3 = poziom, 0 = nie da się ustalić, undefined = jeszcze sprawdzamy
-function catLevel(it) {
-  const r = catA.res[it.src]; if (r) return r.l;
-  const o = catOwned(it); if (o && o.lvl !== undefined) return o.lvl;
-  return catA.err[it.src] ? 0 : undefined;
+/* co wiemy o pliku: m – poziom melodii, f – całości, t – ścieżki, d – sekundy, k – rodzaj (p fortepian na dwie ręce, s sama melodia, m zespół);
+   Lakh i Billboard mają to z lakh-info.json, wyniki z internetu liczymy po pobraniu w tle (catA). null = jeszcze nie wiemy, m: 0 = nie da się ustalić */
+function catInfo(s) {
+  const f = songLevel(s), m = melLevel(s); if (!f) return null;
+  const tr = new Set(defaultTracks(s)), used = new Set(s.notes.map(n => n.track)), mel = s.notes.filter(n => tr.has(n.track)).map(n => ({m: n.note, track: n.track})), h = hands(s, mel);
+  const two = mel.some(n => h(n) === 'L') && mel.some(n => h(n) === 'R');
+  return {l: f.lvl, m: m ? m.lvl : f.lvl, d: Math.round(f.dur), t: used.size, k: two && tr.size === used.size ? 'p' : used.size === 1 ? 's' : 'm'};
 }
-function catQueue(items) { items.forEach(it => { if (catLevel(it) === undefined) catA.queue.push(it); }); catPump(); }
+function verInfo(it) {
+  if (it.k) return it;
+  const x = catA.res[it.src];
+  if (x) return x.l ? (x.m ? {m: x.m, f: x.l, t: x.t, d: x.d, k: x.k} : null) : {m: 0, f: 0};
+  return catA.err[it.src] ? {m: 0, f: 0} : null;
+}
+function catQueue(items, first) { items.forEach(it => { if (!verInfo(it) && !catA.queue.includes(it)) { if (first) catA.queue.unshift(it); else catA.queue.push(it); } }); catPump(); }
 function catPump() {
   while (catA.active < 3 && catA.queue.length) {
     const it = catA.queue.shift();
-    if (catLevel(it) !== undefined) continue;
+    if (verInfo(it)) continue;
     if (it.size && it.size > CAT_MAX_BYTES) { catA.res[it.src] = {l: 0}; catSaveLevels(); catRenderSoon(); continue; }
     catA.active++;
     catFetch(it.url, 'buf').then(buf => {
       let lv = null;
-      try { if (buf.byteLength <= CAT_MAX_BYTES) lv = songLevel(parseMidi(buf, it.title)); } catch (e) {}
-      catA.res[it.src] = lv ? {l: lv.lvl, d: Math.round(lv.dur)} : {l: 0};
+      try { if (buf.byteLength <= CAT_MAX_BYTES) lv = catInfo(parseMidi(buf, it.title)); } catch (e) {}
+      catA.res[it.src] = lv || {l: 0};
       if (lv) { catA.buf.set(it.src, buf); if (catA.buf.size > 80) catA.buf.delete(catA.buf.keys().next().value); }
       catSaveLevels();
     }, e => { catA.err[it.src] = e.message; }).then(() => { catA.active--; catRenderSoon(); catPump(); });
   }
 }
-function catRenderSoon() { clearTimeout(catA.timer); catA.timer = setTimeout(() => { if ($('#catalog').classList.contains('open')) renderCatalog(); }, 120); }
+function catRenderSoon() { clearTimeout(catA.timer); catA.timer = setTimeout(() => { if (homeTab === 'new' && document.body.classList.contains('home')) renderCatalog(); }, 120); }
 
 /* Odsłuch przed pobraniem: plik trafia tylko do pamięci (catA.buf), nic nie zapisujemy.
    Gramy pierwsze PV_LEN sekund wszystkich instrumentów (bez perkusji), melodię głośniej,
@@ -3245,7 +3341,7 @@ async function catPreview(it) {
     if (buf.byteLength > CAT_MAX_BYTES) throw new Error('plik jest za duży');
     const s = parseMidi(buf, it.title); s.src = it.src;
     catA.buf.set(it.src, buf);
-    if (!catA.res[it.src]) { const lv = songLevel(s); catA.res[it.src] = lv ? {l: lv.lvl, d: Math.round(lv.dur)} : {l: 0}; catSaveLevels(); }
+    if (!it.k && !(catA.res[it.src] || {}).m) { catA.res[it.src] = catInfo(s) || {l: 0}; catSaveLevels(); }
     pv.mel = new Set(defaultTracks(s));
     pv.notes = s.notes.slice().sort((a, b) => a.start - b.start);
     pv.start = pv.notes[0].start; pv.idx = 0;
@@ -3276,136 +3372,247 @@ function pvTick() {
   const last = pv.notes.length ? pv.notes[pv.notes.length - 1].start - pv.start : 0;
   if (now > Math.min(PV_LEN, last) + 1) pvStop();
   else {
-    const b = document.querySelector('.cat button.pv.on');
-    if (b) b.textContent = '■ ' + fmtTime(Math.max(0, now));
+    const b = document.querySelector('.dv.play small');
+    if (b) b.textContent = 'gra ' + fmtTime(Math.max(0, now));
   }
 }
 
-async function catSearch(more) {
-  const q = cat.q.trim();
-  if (!q) { cat.items = []; cat.next = {}; cat.msg = ''; renderCatalog(); return; }
-  const seq = more ? cat.seq : ++cat.seq;
-  if (!more) { pvStop(true); cat.items = []; cat.next = {billboard: 0, commons: 0, bitmidi: 0, lakh: 0}; catA.queue = []; }
-  const srcs = Object.keys(CAT_FN).filter(s => (cat.src === 'all' || cat.src === s) && cat.next[s] != null);
-  if (!srcs.length) return;
-  cat.busy = true; cat.msg = ''; renderCatalog();
-  log('KATALOG: szukam „' + q + '” w ' + srcs.join(', ') + (more ? ' (więcej)' : ''));
-  const errs = [];
-  const results = await Promise.all(srcs.map(s => CAT_FN[s](q, cat.next[s]).catch(e => { errs.push(CAT_NAMES[s] + ': ' + e.message); return null; })));
-  if (seq !== cat.seq) return; // w międzyczasie zaczęto inne wyszukiwanie
-  const seen = new Set(cat.items.map(it => it.src)), fresh = [];
-  srcs.forEach((s, i) => {
-    const r = results[i];
-    if (!r) { cat.next[s] = null; return; }
-    cat.next[s] = r.next;
-    r.items.forEach(it => { if (!seen.has(it.src)) { seen.add(it.src); cat.items.push(it); fresh.push(it); } });
-    log('KATALOG: ' + CAT_NAMES[s] + ' – ' + r.items.length + ' wyników');
+/* ---- ekran „Nowe utwory” ----
+   cat.q – zapytanie; cat.list – utwory ze spisu (od razu, przy każdej literze); cat.on – z internetu (BitMidi, Wikimedia), pytamy 0,7 s po ostatniej literze.
+   cat.sel – wybrany wpis (panel z wersjami), cat.ver – wybrana wersja (src), cat.all – „Pokaż wszystkie” z rzędu. */
+const cat = {q: '', tab: 'you', list: [], on: [], onMap: new Map(), fix: '', pl: '', shown: 30, next: {}, seq: 0, busy: false, err: '', sel: null, ver: '', allVers: false, all: null, loading: {}, timer: 0, rows: new Map()};
+const CAT_WEB = {bitmidi: catBitmidi, commons: catCommons};
+const catWide = () => window.innerWidth >= 1000;
+const entryOwned = e => { const s = new Set(e.vers.map(v => v.src)), n = catNorm(e.vers[0].title); return userSongs.find(u => s.has(u.src)) || userSongs.find(u => catNorm(u.title) === n || catNorm(u.title).startsWith(n + ' wersja')) || null; };
+const entryInfo = e => { for (const v of e.vers) { const i = verInfo(v); if (i && i.m) return i; } return e.vers.every(v => verInfo(v)) ? {m: 0, f: 0} : null; };
+function catQuery(q, keep) {
+  if ($('#catQ').value !== q) $('#catQ').value = q;
+  $('#catClear').hidden = !q; cat.all = null;
+  if (q.trim() === cat.q && !keep) { renderCatalog(); return; }
+  cat.q = q.trim(); cat.shown = 30; cat.on = []; cat.onMap = new Map(); cat.next = {}; cat.err = ''; cat.sel = null; cat.busy = false; cat.seq++;
+  catA.queue = []; clearTimeout(cat.timer); $('#catList').scrollTop = 0; pvStop(true);
+  if (cat.q) {
+    catLocal();
+    if (cat.q.length > 2) { cat.busy = true; cat.timer = setTimeout(() => catOnline(false), 700); }
+  }
+  renderCatalog();
+}
+function catLocal() {
+  cat.pl = catTranslate(cat.q);
+  const r = nxFind(cat.pl || cat.q); cat.list = r.list; cat.fix = r.fix;
+  if (cat.pl) { const p = nxFind(cat.q); if (p.list.length && !p.fix) cat.list = p.list.concat(cat.list.filter(e => !p.list.includes(e))); }
+  if (!cat.sel && catWide() && cat.list.length) { cat.sel = cat.list[0]; cat.ver = ''; }
+}
+/* wyniki z internetu: „Wykonawca - Tytuł” trafia do wpisu ze spisu (kolejna wersja), reszta grupuje się po tytule */
+function catAddWeb(items) {
+  items.forEach(it => {
+    if (it.size && it.size > CAT_MAX_BYTES) return;
+    const m = /^(.{2,40}?) [–-] (.+)$/.exec(it.title), t = (m ? m[2] : it.title).replace(/\s*\(?\b(v|ver|version)?\.? ?\d{1,2}\)?$/i, '').trim() || it.title, a = m ? m[1].trim() : '';
+    const known = m && (nx.map.get(nxId(lakhNorm(a), lakhNorm(t))) || nx.map.get(nxId(lakhNorm(t), lakhNorm(a))));
+    if (known && known.vers.length) { if (!known.vers.some(v => v.src === it.src)) { it.title = known.vers[0].title; known.vers.push(it); } return; }
+    const id = 'web|' + lakhNorm(a + ' ' + t); let e = cat.onMap.get(id);
+    if (!e) { cat.onMap.set(id, e = {id, a: a || CAT_NAMES[it.source], t, na: lakhNorm(a), nt: lakhNorm(t), w: [], vers: [], n: 0, y: 0, web: true, noart: !a}); cat.on.push(e); }
+    if (!e.vers.some(v => v.src === it.src)) { e.vers.push(it); e.n++; }
   });
-  catQueue(fresh);
-  if (errs.length) { cat.msg = 'Nie udało się zapytać: ' + errs.join('; '); log('KATALOG błąd: ' + errs.join('; ')); }
-  cat.busy = false; renderCatalog();
+}
+async function catOnline(more) {
+  const seq = cat.seq, q = cat.pl || (cat.fix && cat.list.length ? cat.fix : cat.q);
+  if (!more) cat.next = {bitmidi: 0, commons: 0};
+  const srcs = Object.keys(CAT_WEB).filter(k => cat.next[k] != null); if (!srcs.length) { cat.busy = false; renderCatalog(); return; }
+  cat.busy = true; if (more) renderCatalog();
+  log('KATALOG: szukam „' + q + '” w internecie' + (more ? ' (więcej)' : ''));
+  const errs = [], res = await Promise.all(srcs.map(k => CAT_WEB[k](q, cat.next[k]).catch(e => { errs.push(CAT_NAMES[k] + ': ' + e.message); return null; })));
+  try { await nxLoad(); } catch (e) {}
+  if (seq !== cat.seq) return;   // w międzyczasie zmieniło się zapytanie
+  const n0 = cat.on.length;
+  srcs.forEach((k, i) => { cat.next[k] = res[i] ? res[i].next : null; if (res[i]) { catAddWeb(res[i].items); log('KATALOG: ' + CAT_NAMES[k] + ' – ' + res[i].items.length + ' wyników'); } });
+  cat.err = errs.length ? 'Nie udało się zapytać: ' + errs.join('; ') : ''; if (errs.length) log('KATALOG błąd: ' + errs.join('; '));
+  catQueue(cat.on.slice(n0).map(e => e.vers[0]));
+  cat.busy = false; if (!cat.sel && catWide() && cat.on.length) { cat.sel = cat.on[0]; cat.ver = ''; }
+  renderCatalog();
 }
 
-function catMeta(it) {
-  const l = catLevel(it), r = catA.res[it.src];
-  const badges = (l ? lvlBadge(l) : '<span class="lvl">' + (l === 0 ? 'poziom ?' : 'poziom…') + '</span>') +
-    '<span class="badge ' + it.source + '">' + CAT_NAMES[it.source] + '</span>';
-  const m = [], dur = it.dur || (r && r.d);
-  if (it.year) m.push('hit ' + it.year);
-  if (it.melodyOnly) m.push('sama melodia');
-  if (dur) m.push(fmtTime(dur));
-  if (it.size) m.push(Math.max(1, Math.round(it.size / 1024)) + ' KB');
-  if (it.plays) m.push(it.plays.toLocaleString('pl-PL') + ' odtworzeń');
-  return badges + m.join(' · ');
+/* rzędy okładek w kategoriach (liczone raz na wejście do kategorii) */
+function catRows(tab) {
+  const L = nx.list, pop = f => L.filter(f).sort((a, b) => b.n - a.n), one = l => { const s = new Set(); return l.filter(e => !s.has(e.na) && s.add(e.na)); }, out = [];
+  const add = (name, list, q) => { if (list.length) out.push({name, list, q}); };
+  const xmas = pop(e => CAT_XMAS.test(e.nt) && !CAT_XMAS_NO.test(e.nt)), now = new Date(), easy = e => e.vers[0].m === 1;
+  const hits = L.filter(e => e.y).sort((a, b) => b.y - a.y), inSet = names => { const s = new Set(names.map(a => nxId(lakhNorm(a), ''))); return e => s.has(nxId(e.na, '')); };
+  const arts = names => names.map(a => [a, nxArtist(a)]).filter(x => x[1].length > 2).forEach(([a, l]) => add(l[0].a, l, l[0].a));
+  if (tab === 'you') {
+    if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() < 7)) add('Na święta', xmas);
+    // wykonawcy, których już masz: ostatnio grany, ulubieni, najnowsi
+    const mine = [S.last && S.last.id, ...Object.keys(S.fav), ...userSongs.slice().reverse().map(u => u.id)].map(id => userSongs.find(u => u.id === id)).filter(Boolean), seen = new Set();
+    mine.forEach(u => { const g = songParts(u).group, k = nxId(lakhNorm(g), ''), l = g && !seen.has(k) && seen.size < 2 ? nxArtist(g).filter(e => !entryOwned(e)) : []; if (l.length > 2) { seen.add(k); add('Więcej: ' + l[0].a, l, l[0].a); } });
+    add('Łatwe melodie wielkich hitów', hits.filter(easy));
+    add('Najpopularniejsze z łatwą melodią', pop(easy));
+    add('Na fortepian, obie ręce', L.filter(e => e.vers.some(v => v.k === 'p' && v.sc > 4)).sort((a, b) => b.n - a.n)); if (out.length) out[out.length - 1].kind = 'p';
+  } else if (tab === 'hits') {
+    for (let y = 2020; y >= 1950; y -= 10) add('Lata ' + (y >= 2000 ? y + '–' + Math.min(2024, y + 9) : (y % 100) + '.'), hits.filter(e => e.y >= y && e.y < y + 10));
+  } else if (tab === 'pop') { add('Najpopularniejsze', one(pop(() => true)).slice(0, 60)); arts(CAT_POP); }
+  else if (tab === 'dance') { add('Najpopularniejsze', pop(inSet(CAT_DANCE))); arts(CAT_DANCE); }
+  else if (tab === 'classic') { add('Najpopularniejsze', pop(inSet(CAT_CLASSIC))); arts(CAT_CLASSIC); }
+  else if (tab === 'xmas') add('Piosenki świąteczne', xmas);
+  else if (tab === 'kids') add('Dla dzieci i rodziny', pop(e => CAT_KIDS.test(e.nt)));
+  return out;
 }
+const levelHtml = i => i && i.m ? bars(i.m) + LEVELS[i.m].toLowerCase() : i ? '' : 'sprawdzam…';
+const versTxt = n => n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'wersje' : 'wersji');
+function covOf(e, px, io) {
+  const s = document.createElement('span'), cv = document.createElement('canvas'), k = {artist: e.web && e.noart ? '' : e.a, title: e.t, roll: null};
+  s.className = 'ncov'; s.style.cssText = coverVars(hueOf(k.artist + k.title)); s.appendChild(cv);
+  if (io) { cv._px = px; lazyCover(cv, k, covIO2); } else paintCover(cv, k, px);
+  return s;
+}
+function catPick(e) { const same = cat.sel === e; cat.sel = e; if (!same) { cat.ver = ''; cat.allVers = false; if (pv.src) pvStop(true); } renderCatalog(); }
+function catCard(e, kind) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ncard2' + (cat.sel === e ? ' on' : ''); b._e = e;
+  const c = covOf(e, 220, true); if (entryOwned(e)) c.insertAdjacentHTML('beforeend', '<span class="nmine">Masz</span>');
+  b.appendChild(c); b.insertAdjacentHTML('beforeend', `<b>${esc(e.t)}</b><small>${esc(e.a)}</small>`);
+  b.onclick = () => { catPick(e); const v = kind && e.vers.find(x => x.k === kind); if (v) { cat.ver = v.src; renderDet(); } }; return b;
+}
+function catRow(e) {
+  const b = document.createElement('button'), i = entryInfo(e); b.type = 'button'; b.className = 'cat' + (cat.sel === e ? ' on' : ''); b._e = e;
+  b.appendChild(covOf(e, 120, true));
+  const more = [e.a]; if (e.y) more.push('hit ' + e.y); if (e.vers.length > 1) more.push(versTxt(e.vers.length)); if (entryOwned(e)) more.push('masz w bibliotece');
+  b.insertAdjacentHTML('beforeend', `<span class="t"><b>${esc(e.t)}</b><small>${esc(more.join(' · '))}</small></span><span class="lv">${levelHtml(i)}</span>`);
+  b.onclick = () => catPick(e); return b;
+}
+let catKey = '';
 function renderCatalog() {
-  document.querySelectorAll('#catSrcSeg button').forEach(b => b.classList.toggle('on', b.dataset.src === cat.src));
-  document.querySelectorAll('#catLvlSeg button').forEach(b => b.classList.toggle('on', +b.dataset.lvl === S.catLvl));
-  const sg = $('#catSugg'); sg.innerHTML = '';
-  CAT_SUGG.forEach(([group, list]) => {
-    const g = document.createElement('div'); g.className = 'sgroup';
-    g.innerHTML = '<span class="lbl">' + esc(group) + ':</span>';
-    list.forEach(s => {
-      const c = document.createElement('span'); c.className = 'chip' + (cat.q === s ? ' on' : ''); c.textContent = s;
-      c.onclick = () => { cat.q = s; $('#catQ').value = s; catSearch(false); };
-      g.appendChild(c);
-    });
-    sg.appendChild(g);
-  });
-  const list = $('#catList'), scroll = list.scrollTop; list.innerHTML = '';
-  const onlyMissing = $('#catMissing').checked;
-  const base = cat.items.filter(it => (cat.src === 'all' || it.source === cat.src) && !(onlyMissing && catOwned(it)));
-  const shown = S.catLvl ? base.filter(it => catLevel(it) === S.catLvl) : base;
-  const pending = S.catLvl ? base.filter(it => catLevel(it) === undefined).length : 0;
-  shown.forEach(it => {
-    const owned = catOwned(it);
-    const row = document.createElement('div'); row.className = 'cat';
-    row.innerHTML = `<div class="t"><b>${esc(it.title)}</b><small>${catMeta(it)}</small></div>`;
-    const b = document.createElement('button');
-    if (cat.loading[it.src]) { b.textContent = 'Pobieram…'; b.disabled = true; }
-    else if (owned) { b.textContent = 'Mam – graj'; b.className = 'have'; b.onclick = () => { closeCatalog(); openUser(owned); }; }
-    else { b.textContent = 'Pobierz'; b.className = 'primary'; b.onclick = () => catDownload(it); }
-    const pb = document.createElement('button');
-    pb.className = 'pv' + (pv.src === it.src ? ' on' : '');
-    pb.innerHTML = pv.loading === it.src ? '…' : pv.src === it.src ? ICO_STOP + 'Stop' : ICO_SPK + 'Posłuchaj';
-    pb.title = 'Posłuchaj początku (do ' + PV_LEN + ' s) bez pobierania';
-    pb.onclick = () => catPreview(it);
-    const btns = document.createElement('div'); btns.className = 'btns';
-    btns.appendChild(pb); btns.appendChild(b);
-    row.appendChild(btns); list.appendChild(row);
-  });
-  const msg = document.createElement('div'); msg.id = 'catMsg';
-  if (cat.busy) msg.textContent = 'Szukam…';
-  else if (!cat.q.trim()) msg.innerHTML = 'Wpisz tytuł albo kompozytora i naciśnij „Szukaj”, albo wybierz podpowiedź powyżej.<br><br>' +
-    '<b>Wikimedia Commons</b> – pliki na wolnych licencjach, głównie muzyka klasyczna.<br><b>BitMidi</b> – ponad 100 tys. plików wgranych przez internautów, także piosenki (licencje nie zawsze są jasne – do własnej nauki).' +
-    '<br><b>Lakh</b> – ok. 17 tys. piosenek pop, rock i dance (ABBA, Queen, Beatles, 2 Unlimited…) z <a href="https://colinraffel.com/projects/lmd/" target="_blank" rel="noopener">Lakh MIDI Dataset</a> Colina Raffela (CC-BY 4.0); pliki zebrane z internetu – do własnej nauki. Szukaj po wykonawcy albo tytule po angielsku. Najnowsze piosenki są tu z ok. 2010 roku.' +
-    '<br><b>Hity (Billboard)</b> – melodie 5 największych przebojów każdego roku 1950–2024 (Ed Sheeran, Justin Bieber, The Weeknd, Dua Lipa, Taylor Swift…) z <a href="https://github.com/madelinehamilton/BiMMuDa" target="_blank" rel="noopener">Billboard Melodic Music Dataset</a>. To sama melodia na jedną rękę, bez akompaniamentu – zwykle łatwa.' +
-    '<br><br>Przy każdym wyniku jest <b>Posłuchaj</b> – zagra początek utworu (melodię głośniej) bez pobierania. Jeśli nic nie słychać, podgłośnij iPada przyciskami głośności; gdy dalej cisza – Ustawienia → „Kopiuj dziennik”.';
-  else if (pending) msg.textContent = 'Sprawdzam poziom trudności… (zostało ' + pending + ')';
-  else if (!shown.length && !cat.msg) msg.textContent = !cat.items.length ? 'Nic nie znaleziono. Spróbuj innej pisowni albo nazwy po angielsku.' :
-    base.length ? 'Wśród ' + base.length + ' znalezionych nie ma utworów na poziomie „' + LEVELS[S.catLvl] + '”. Pokaż więcej wyników albo wybierz inny poziom.' :
-    'Wszystkie znalezione utwory już masz.';
-  if (cat.msg) msg.innerHTML += (msg.innerHTML ? '<br>' : '') + esc(cat.msg);
-  if (msg.innerHTML) list.appendChild(msg);
-  const hasMore = !cat.busy && cat.q.trim() && Object.keys(CAT_FN).some(s => (cat.src === 'all' || cat.src === s) && cat.next[s] != null);
-  if (hasMore) {
-    const m = document.createElement('button'); m.textContent = 'Pokaż więcej wyników'; m.style.cssText = 'display:block;margin:10px auto';
-    m.onclick = () => catSearch(true); list.appendChild(m);
-  }
-  if (cat.q.trim() && !cat.busy) list.insertAdjacentHTML('beforeend', '<p class="hint" style="text-align:center;margin:6px 0 4px">Poziom liczymy z samego pliku: tempo, akordy, rozpiętość klawiszy i liczba ścieżek (rąk/instrumentów). To przybliżenie – dotyczy całego utworu, a w odtwarzaczu możesz wybrać tylko jedną rękę.</p>');
-  list.scrollTop = scroll;
+  if (homeTab !== 'new') return;
+  const box = $('#catList'), cats = $('#catCats');
+  cats.hidden = !!cat.q; cats.style.display = cat.q ? 'none' : ''; $('.ntop').style.paddingBottom = cat.q ? '14px' : '';
+  if (!cats.childNodes.length) CAT_TABS.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = t; b.onclick = () => { cat.tab = k; cat.all = null; cat.sel = null; box.scrollTop = 0; renderCatalog(); }; cats.appendChild(b); });
+  cats.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.k === cat.tab); b.setAttribute('aria-pressed', b.dataset.k === cat.tab); });
+  // przeglądanie kategorii: gdy zmienił się tylko wybór, nie budujemy rzędów od nowa (zostaje przewinięcie i okładki)
+  const key = cat.q ? '' : [cat.tab, cat.all && cat.all.name, !!nx.list, nx.err, userSongs.length].join('|');
+  if (key && key === catKey) box.querySelectorAll('.ncard2').forEach(b => b.classList.toggle('on', b._e === cat.sel));
+  else { const y = box.scrollTop; box.innerHTML = ''; if (cat.q) catResults(box); else catBrowse(box); box.scrollTop = y; }
+  catKey = key;
+  renderDet();
 }
-async function catDownload(it) {
-  if (cat.loading[it.src]) return;
-  if (it.size && it.size > CAT_MAX_BYTES) { toast('Ten plik jest za duży (' + Math.round(it.size / 1024) + ' KB)'); return; }
-  cat.loading[it.src] = true; renderCatalog();
+const catMsg = (box, html) => { const m = document.createElement('div'); m.id = 'catMsg'; m.innerHTML = html; box.appendChild(m); };
+function catWait(box) {
+  if (nx.err) { catMsg(box, 'Nie udało się wczytać spisu utworów (' + esc(nx.err) + ').<br><button type="button" class="nmore">Spróbuj ponownie</button>'); box.querySelector('.nmore').onclick = () => { nx.err = ''; renderCatalog(); nxLoad().catch(() => {}); }; }
+  else catMsg(box, 'Wczytuję spis utworów…');
+}
+function catHead(name, btn, fn) {
+  const h = document.createElement('div'); h.className = 'nhead'; h.innerHTML = `<h2>${esc(name)}</h2>` + (btn ? `<button type="button">${btn}</button>` : '');
+  if (btn) h.querySelector('button').onclick = fn; return h;
+}
+function catBrowse(box) {
+  if (!nx.list) { catWait(box); return; }
+  if (cat.all) {
+    box.appendChild(catHead(cat.all.name, 'Wróć', () => { cat.all = null; box.scrollTop = 0; renderCatalog(); }));
+    const g = document.createElement('div'); g.className = 'ngrid'; cat.all.list.slice(0, 120).forEach(e => g.appendChild(catCard(e, cat.all.kind))); box.appendChild(g); return;
+  }
+  const chips = CAT_CHIPS[cat.tab];
+  if (chips) {
+    const c = document.createElement('div'); c.className = 'ncats'; c.style.paddingTop = '0';
+    chips.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => catQuery(q); c.appendChild(b); }); box.appendChild(c);
+  }
+  if (cat.tab === 'artists') { catArtists(box); return; }
+  const rows = catRows(cat.tab), one = rows.length === 1;   // jeden rząd → od razu cała siatka
+  rows.forEach(r => {
+    const s = document.createElement('section'), row = document.createElement('div'); s.className = 'nsec'; row.className = one ? 'ngrid' : 'nrow';
+    s.appendChild(catHead(r.name, r.list.length > 6 && !one ? 'Pokaż wszystkie' : '', () => { if (r.q) { catQuery(r.q); return; } cat.all = r; box.scrollTop = 0; renderCatalog(); }));
+    r.list.slice(0, one ? 120 : 16).forEach(e => row.appendChild(catCard(e, r.kind))); s.appendChild(row); box.appendChild(s);
+  });
+  if (cat.tab === 'you') box.insertAdjacentHTML('beforeend', '<p class="ncredit">Skąd są utwory: <a href="https://colinraffel.com/projects/lmd/" target="_blank" rel="noopener">Lakh MIDI Dataset</a> Colina Raffela (CC-BY 4.0), ' +
+    '<a href="https://github.com/madelinehamilton/BiMMuDa" target="_blank" rel="noopener">Billboard Melodic Music Dataset</a>, a przy szukaniu także BitMidi i Wikimedia Commons. Pliki pochodzą z internetu – do własnej nauki.</p>');
+}
+function catArtists(box) {
+  const all = [...nx.artists.values()].filter(x => x.list.length > 2).sort((a, b) => libCmp(libKey(a.a), libKey(b.a))); let L = '', g = null;
+  all.forEach(x => {
+    const l = libLetter(libKey(x.a));
+    if (l !== L) { L = l; const s = document.createElement('section'); s.className = 'nsec'; s.appendChild(catHead(l)); g = document.createElement('div'); g.className = 'nart'; s.appendChild(g); box.appendChild(s); }
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${esc(x.a)}</span><small>${x.list.length}</small>`; b.onclick = () => catQuery(x.a); g.appendChild(b);
+  });
+}
+function catResults(box) {
+  if (!nx.list) { catWait(box); if (!cat.on.length) return; }
+  const lvl = S.catLvl, ok = e => { if (S.catMiss && entryOwned(e)) return false; if (!lvl) return true; const i = entryInfo(e); return !!i && i.m === lvl; };
+  const loc = cat.list.filter(ok), web = cat.on.filter(ok), wait = lvl ? cat.on.filter(e => !entryInfo(e)).length : 0, n = loc.length + web.length;
+  const top = document.createElement('div'); top.className = 'nres';
+  const what = cat.pl || (cat.fix && cat.list.length ? cat.fix : '');
+  top.innerHTML = `<span>${what ? 'Wyniki dla <b>' + esc(what) + '</b>' : n ? 'Wyniki' : ''}${n ? (what ? ', ' : ': ') + utw(n) : ''}</span><div class="nflt"><div class="pill" id="catLvlSeg" role="group" aria-label="Poziom melodii">` +
+    [[0, 'Każdy poziom'], [1, 'Łatwe'], [2, 'Średnie'], [3, 'Trudne']].map(([v, t]) => `<button type="button" data-lvl="${v}" class="${v === lvl ? 'on' : ''}">${t}</button>`).join('') +
+    `</div><button type="button" id="catMissing" class="nchip${S.catMiss ? ' on' : ''}" aria-pressed="${!!S.catMiss}">Ukryj te, które mam</button></div>`;
+  top.querySelectorAll('#catLvlSeg button').forEach(b => b.onclick = () => { S.catLvl = +b.dataset.lvl; saveS(); renderCatalog(); });
+  top.querySelector('#catMissing').onclick = () => { S.catMiss = !S.catMiss; saveS(); renderCatalog(); };
+  box.appendChild(top);
+  loc.slice(0, cat.shown).forEach(e => box.appendChild(catRow(e)));
+  if (loc.length > cat.shown) { const b = document.createElement('button'); b.type = 'button'; b.className = 'nmore'; b.textContent = 'Pokaż więcej (' + (loc.length - cat.shown) + ')'; b.onclick = () => { cat.shown += 40; renderCatalog(); }; box.appendChild(b); }
+  if (web.length) { if (loc.length) box.insertAdjacentHTML('beforeend', '<div class="nsub">Więcej z internetu</div>'); web.forEach(e => box.appendChild(catRow(e))); }
+  const msg = [];
+  if (cat.busy) msg.push('Szukam jeszcze w internecie…');
+  else if (wait) msg.push('Sprawdzam poziom… (zostało ' + wait + ')');
+  else if (!n) msg.push(cat.list.length + cat.on.length ? (lvl ? 'Żaden ze znalezionych utworów nie ma melodii na poziomie „' + LEVELS[lvl] + '”.' : 'Wszystkie znalezione utwory już masz.') :
+    'Nic nie znaleziono. Spróbuj samego wykonawcy albo tytułu po angielsku. Polskich i najnowszych piosenek jest w darmowych zbiorach niewiele.');
+  if (cat.err) msg.push(esc(cat.err));
+  if (msg.length) catMsg(box, msg.join('<br>'));
+  if (!cat.busy && Object.values(cat.next).some(x => x != null)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'nmore'; b.id = 'catMore'; b.textContent = 'Szukaj dalej w internecie'; b.onclick = () => catOnline(true); box.appendChild(b); }
+}
+/* panel wybranego utworu: poziomy, wersje z odsłuchem, „Zagraj teraz” i „Dodaj” */
+function verName(v) { const i = verInfo(v); return !i ? 'Sprawdzam…' : !i.t ? 'Nie da się sprawdzić' : i.k === 'p' ? 'Fortepian, dwie ręce' : i.k === 's' ? 'Sama melodia' : 'Zespół, ' + i.t + ' ' + (i.t % 10 >= 2 && i.t % 10 <= 4 && (i.t < 10 || i.t > 20) ? 'ścieżki' : 'ścieżek'); }
+const catVer = e => e.vers.find(v => v.src === cat.ver) || e.vers[0];
+function renderDet() {
+  const box = $('#catDet'), e = cat.sel; box.hidden = !e; if (!e) { box.innerHTML = ''; box._e = null; return; }
+  const cur = catVer(e), i = verInfo(cur), own = entryOwned(e), y = box._e === e ? box.scrollTop : 0;
+  if (e.vers.length <= 6 || cat.allVers) catQueue(e.vers.slice(0, 12), true); else catQueue(e.vers.slice(0, 4), true);
+  const list = cat.allVers ? e.vers : e.vers.slice(0, 4); if (!list.includes(cur)) list.push(cur);
+  box.style.cssText = coverVars(hueOf((e.noart ? '' : e.a) + e.t)); box.innerHTML = '';
+  const top = document.createElement('div'); top.className = 'dtop'; top.appendChild(covOf(e, 260)); top.insertAdjacentHTML('beforeend', `<div><h2>${esc(e.t)}</h2><p>${esc(e.a)}${e.y ? ', hit ' + e.y : ''}</p></div>`); box.appendChild(top);
+  const lv = x => x ? bars(x) + LEVELS[x] : i ? '–' : 'sprawdzam…';
+  box.insertAdjacentHTML('beforeend', (i && (i.k === 's' || i.k === 'p') ? `<div class="dlv">Poziom<b>${lv(i.m)}</b></div>` : `<div class="dlv">Sama melodia<b>${lv(i && i.m)}</b></div><div class="dlv">Cały utwór<b>${lv(i && i.f)}</b></div>`) +
+    `<div class="dver">${e.vers.length > 1 ? 'Wybierz wersję' : 'Posłuchaj'}</div>`);
+  const vs = document.createElement('div'); vs.className = 'dvers';
+  list.forEach(v => {
+    const r = document.createElement('div'), p = pv.src === v.src, d = verInfo(v); r.className = 'dv' + (v === cur ? ' on' : '') + (p ? ' play' : '');
+    r.innerHTML = `<button type="button" class="pv${p ? ' on' : ''}" aria-label="${p ? 'Zatrzymaj' : 'Posłuchaj'}">${pv.loading === v.src ? '…' : p ? ICO_STOP : ICO_SPK}</button>` +
+      `<button type="button" class="vs" aria-pressed="${v === cur}"><span>${v === e.vers[0] && e.vers.length > 1 && !e.web ? 'Polecana: ' + verName(v).charAt(0).toLowerCase() + verName(v).slice(1) : verName(v)}</span><small>${p ? 'gra' : d && d.d ? fmtTime(d.d) : ''}</small></button>`;
+    r.children[0].onclick = () => { cat.ver = v.src; catPreview(v); }; r.children[1].onclick = () => { cat.ver = v.src; renderDet(); };
+    vs.appendChild(r);
+  });
+  box.appendChild(vs);
+  if (e.vers.length > 4 && !cat.allVers) { const b = document.createElement('button'); b.type = 'button'; b.className = 'dall'; b.textContent = 'Pokaż wszystkie ' + versTxt(e.vers.length); b.onclick = () => { cat.allVers = true; renderDet(); }; box.appendChild(b); }
+  const load = !!cat.loading[cur.src], have = userSongs.find(u => u.src === cur.src) || (e.vers.length === 1 ? own : null), act = document.createElement('div'); act.className = 'dact';
+  act.innerHTML = `<button type="button" id="catPlay"${load ? ' disabled' : ''}>${ICO_PLAY}${load ? 'Pobieram…' : 'Zagraj teraz'}</button><button type="button" id="catAdd"${load || have ? ' disabled' : ''}>${have ? 'Masz' : 'Dodaj'}</button>`;
+  box.appendChild(act);
+  const x = document.createElement('button'); x.type = 'button'; x.id = 'detClose'; x.className = 'iconbtn'; x.setAttribute('aria-label', 'Zamknij'); x.innerHTML = $('#closeOpts').innerHTML; x.onclick = () => { cat.sel = null; pvStop(true); renderCatalog(); }; box.appendChild(x);
+  $('#catPlay').onclick = () => catPlay(e, cur, have); $('#catAdd').onclick = () => catDownload(cur);
+  box._e = e; box.scrollTop = y;
+}
+/* „Zagraj teraz”: pobiera (jeśli trzeba), otwiera i startuje w trybie ćwiczenia */
+async function catPlay(e, it, have) {
+  ensureAudio(); pvStop(true);
+  let u = have;
+  if (!u) { const s = await catDownload(it, true); if (!s) return; u = userSongs.find(x => x.id === s.id); }
+  if (!u || homeTab !== 'new' || !document.body.classList.contains('home')) return;   // w międzyczasie wyszedłeś z zakładki – utwór jest w bibliotece
+  if (S.mode === 'demo') { S.mode = S.prac === 'tempo' ? 'tempo' : 'wait'; saveS(); renderMode(); }
+  await openUser(u); if (song && song.id === u.id) play();
+}
+async function catDownload(it, quiet) {
+  if (cat.loading[it.src]) return null;
+  cat.loading[it.src] = true; renderCatalog(); let parsed = null;
   log('KATALOG: pobieram ' + it.url);
   try {
     const buf = catA.buf.get(it.src) || await catFetch(it.url, 'buf');
     if (buf.byteLength > CAT_MAX_BYTES) throw new Error('plik jest za duży');
-    const parsed = addUserSong(buf, it.title, it.src, it.url);
-    catA.buf.delete(it.src);
+    parsed = addUserSong(buf, it.title, it.src, it.url); catA.buf.delete(it.src);
     log('KATALOG: pobrano „' + it.title + '” (' + buf.byteLength + ' B, ' + parsed.notes.length + ' nut)');
-    toast('Pobrano: ' + it.title);
+    if (!quiet) toast('Dodano do biblioteki: ' + it.title);
   } catch (e) {
-    log('KATALOG błąd pobierania: ' + e.message);
+    parsed = null; log('KATALOG błąd pobierania: ' + e.message);
     toast('Nie udało się pobrać „' + it.title + '”: ' + e.message, 4000);
   }
-  delete cat.loading[it.src]; renderCatalog();
+  delete cat.loading[it.src]; renderCatalog(); return parsed;
 }
-function openCatalog() { $('#catalog').classList.add('open'); renderCatalog(); if (!cat.q) setTimeout(() => $('#catQ').focus(), 50); }
-function closeCatalog() { pvStop(true); $('#catalog').classList.remove('open'); $('#catQ').blur(); }
-$('#openCatalog').onclick = openCatalog;
-$('#closeCatalog').onclick = closeCatalog;
-$('#catForm').onsubmit = e => { e.preventDefault(); cat.q = $('#catQ').value; $('#catQ').blur(); catSearch(false); };
-$('#catMissing').onchange = renderCatalog;
-document.querySelectorAll('#catLvlSeg button').forEach(b => b.onclick = () => { S.catLvl = +b.dataset.lvl; saveS(); renderCatalog(); });
-document.querySelectorAll('#catSrcSeg button').forEach(b => b.onclick = () => {
-  if (cat.src === b.dataset.src) return;
-  cat.src = b.dataset.src; renderCatalog();
-  if (cat.q.trim()) catSearch(false);
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#catalog').classList.contains('open')) closeCatalog(); });
+$('#openCatalog').onclick = () => { setTab('new'); if (!cat.q && catWide()) $('#catQ').focus({preventScroll: true}); };
+$('#catForm').onsubmit = e => { e.preventDefault(); $('#catQ').blur(); };
+$('#catQ').oninput = () => catQuery($('#catQ').value);
+$('#catClear').onclick = () => { catQuery(''); $('#catQ').focus(); };
 
 /* ---------------- sterowanie ---------------- */
 $('#playBtn').onclick = () => playing ? stop() : play();
@@ -3422,7 +3629,7 @@ function jump(delta) {
 }
 /* przełączanie ekranów: biblioteka ↔ granie */
 function showPlay() {
-  document.body.classList.remove('home'); closeOpts();
+  document.body.classList.remove('home'); closeOpts(); pvStop(true);
   vw.pos = null; requestAnimationFrame(() => { vw.pos = null; drawView(); });
 }
 function goHome() {
@@ -3649,7 +3856,7 @@ document.body.classList.add('home');
 document.body.classList.toggle('fx', S.fx);
 setTab('start');
 playUI(false); renderMode(); renderView(); renderTr(); renderOff(); buildKbd(); renderLib(); refreshView(); initMidi();
-setTimeout(loadSongFiles, 300);
+setTimeout(() => Promise.resolve(loadSongFiles()).then(() => setTimeout(mlOldSongs, 400)), 300);
 </script>
 </body>
 </html>

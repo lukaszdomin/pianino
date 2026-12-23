@@ -202,6 +202,7 @@ async def go_home(page):
 async def open_catalog(page):
     await go_home(page)
     await page.click('#openCatalog')
+    await page.wait_for_function("!!nx.list", timeout=8000)
 
 
 LIB_TITLES = ['ABBA – Dancing Queen', 'Haddaway – What Is Love', 'Madonna – La Isla Bonita', 'Toto – Africa',
@@ -813,7 +814,7 @@ async def library_tests(page, check):
     for k, t in enumerate(LIB_TITLES):
         src = ('lakh:x/%d' % k) if k < 9 else ('bitmidi:%d' % k) if k < 11 else None
         await add_song(page, TINY_MIDI, t, src, select=False)
-    await page.evaluate("userSongs.forEach((u, i) => u.lvl = [1, 2, 3][i % 3]); saveUser(); renderLib()")
+    await page.evaluate("userSongs.forEach((u, i) => u.lvl = u.ml = [1, 2, 3][i % 3]); saveUser(); renderLib()")
     await go_home(page)
     rows = await page.eval_on_selector_all('#lib .song.user', 'els => els.map(e => e.querySelector(".tt").textContent)')
     check(len(rows) == 12 and rows[0] == 'Satie – Gymnopédie No. 1',
@@ -864,7 +865,7 @@ async def library_tests(page, check):
     await page.click('#libEdit')
     check(await page.eval_on_selector_all('#lib .del', 'e => e.length') == 0, '„Gotowe” chowa przyciski usuwania')
     await page.evaluate("userSongs.length = 0; saveUser(); renderLib()")
-    check(await page.eval_on_selector_all('#lib .song.builtin', 'e => e.length') == 6 and 'katalog' in (await page.text_content('#lib')).lower()
+    check(await page.eval_on_selector_all('#lib .song.builtin', 'e => e.length') == 6 and 'nowe utwory' in (await page.text_content('#lib')).lower()
           and not await page.is_visible('#libEdit'), 'pusta lista: wbudowane, podpowiedź o katalogu, bez „Edytuj”')
 
 
@@ -953,6 +954,111 @@ async def library_view_tests(page, check):
     await page.click('#libEdit')
     check(await page.eval_on_selector_all('#lib .fav', 'e => e.length') == 6, 'w trybie „Edytuj” gwiazdki tylko przy wbudowanych')
     await page.click('#libEdit')
+
+
+async def catalog_tests(page, check):
+    """Zakładka „Nowe utwory”: prawdziwe spisy (lakh.json, lakh-info.json, bimmuda.json), wyniki z internetu i pliki podstawione."""
+    names = lambda: page.eval_on_selector_all('.cat', 'els => els.map(e => e._e.a + " – " + e._e.t)')
+    idle = lambda: page.wait_for_function("!cat.busy && catA.active === 0 && !catA.queue.length", timeout=8000)
+    # wyniki z internetu, poziom liczony w tle
+    await page.fill('#catQ', 'zzqx test')
+    await page.wait_for_function("cat.on.length === 2", timeout=5000)
+    await idle()
+    await page.wait_for_timeout(200)
+    r = await page.eval_on_selector_all('.cat', 'els => els.map(e => e.querySelector("b").textContent + "|" + e.querySelector(".lv").textContent).sort()')
+    check(r == ['Chopin Waltz Test|trudne', 'Chopin nocturne test|łatwe'], 'internet: wyniki z obu bibliotek z poziomem ' + str(r))
+    await page.click('#catLvlSeg [data-lvl="1"]')
+    check(await page.eval_on_selector_all('.cat b', 'e => e.map(x => x.textContent)') == ['Chopin nocturne test'], 'filtr „Łatwe”')
+    await page.click('#catLvlSeg [data-lvl="2"]')
+    check('na poziomie „Średnie”' in await page.text_content('#catMsg'), 'pusty poziom pokazuje komunikat')
+    await page.click('#catLvlSeg [data-lvl="0"]')
+    check(await page.evaluate("JSON.parse(localStorage.getItem('sk_levels'))['bitmidi:222'].l") == 3, 'poziomy są zapamiętane')
+    # dodanie do biblioteki
+    await page.click('.cat:has-text("nocturne")')
+    await page.click('#catAdd')
+    await page.wait_for_function("userSongs.length === 1", timeout=3000)
+    r = await page.evaluate("({u: userSongs[0].src, lvl: userSongs[0].lvl, ml: userSongs[0].ml, saved: JSON.parse(localStorage.getItem('sk_songs')).length})")
+    check(r == {'u': 'commons:111', 'lvl': 1, 'ml': 1, 'saved': 1} and HITS['commons'] == 1, '„Dodaj”: utwór w bibliotece, plik pobrany raz ' + str(r) + str(HITS['commons']))
+    check(await page.is_disabled('#catAdd') and 'masz w bibliotece' in await page.text_content('.cat:has-text("nocturne")'), 'oznaczenie, że już mam ten utwór')
+    await page.click('#catMissing')
+    check(await page.eval_on_selector_all('.cat', 'e => e.length') == 1, '„Ukryj te, które mam”')
+    await page.click('#catMissing')
+
+    # spis: od razu przy pisaniu, literówki, jeden wiersz na utwór
+    await page.fill('#catQ', 'dancig queen')
+    n = await names()
+    check(n[0] == 'ABBA – Dancing Queen' and len([x for x in n if 'Dancing Queen' in x]) == 1 and 'Wyniki dla Dancing Queen' in await page.text_content('.nres'),
+          'literówka: „dancig queen” znajduje jeden wiersz „Dancing Queen” ' + str(n[:3]))
+    r = await page.evaluate("({n: cat.sel.vers.length, url: cat.sel.vers.map(v => v.url).find(u => u.endsWith('/ABBA/Dancing_Queen.mid') || u.includes('/ABBA/Dancing_Queen.')), m: cat.sel.vers[0].m, f: cat.sel.vers[0].f})")
+    check(r['n'] > 3 and r['url'].startswith('https://raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/') and r['m'] == 1 and r['f'] == 3, 'wersje w panelu; melodia łatwa, całość trudna ' + str(r))
+    q = await page.evaluate("""() => { const f = q => { const t = catTranslate(q), r = nxFind(t || q); return r.list.slice(0, 3).map(e => e.a + ' – ' + e.t); };
+        return {met: f('metalica')[0], mj: f('michael jakson')[0], boh: f('bohemian rapsody')[0], abba: f('abba')[0], queen: f('queen').every(x => x.startsWith('Queen –')), beet: f('bethoven')[0],
+                eliza: f('dla elizy')[0], noc: f('cicha noc')[0], part: f('beatles yest')[0], none: f('zzqx').length}; }""")
+    check(q['met'].startswith('Metallica') and q['mj'].startswith('Michael Jackson') and q['boh'] == 'Queen – Bohemian Rhapsody' and q['beet'].startswith('Ludwig van Beethoven') and q['none'] == 0, 'szukanie z literówkami ' + str(q))
+    check(q['abba'] == 'ABBA – Dancing Queen' and q['queen'] and q['part'] == 'The Beatles – Yesterday', 'najpierw wykonawca i największe przeboje, początek słowa wystarczy')
+    check(q['eliza'].endswith('Fur Elise') and q['noc'].endswith('Silent Night'), 'polskie nazwy: „dla elizy”, „cicha noc”')
+    r = await page.evaluate("(() => { const t = performance.now(); ['metalica', 'love', 'a', 'michael jakson'].forEach(nxFind); return (performance.now() - t) / 4; })()")
+    check(r < 120, 'szukanie jest szybkie (%.0f ms na zapytanie)' % r)
+
+    # odsłuch przed pobraniem, potem „Zagraj teraz”
+    await idle()
+    HITS['lakh'] = 0
+    await page.evaluate("catA.buf.clear()")
+    before = await page.evaluate("userSongs.length")
+    await page.click('.dv >> nth=0 >> .pv')
+    await page.wait_for_function("pv.src !== ''", timeout=3000)
+    await page.wait_for_timeout(150)
+    check(await page.get_attribute('.dv >> nth=0 >> .pv', 'aria-label') == 'Zatrzymaj' and 'gra' in await page.text_content('.dv.play small'), 'odsłuch wersji gra')
+    check(await page.evaluate("[...pv.mel].length") == 1, 'odsłuch wyróżnia melodię')
+    check(await page.evaluate("!!unlockEl && !unlockEl.paused") and await page.evaluate("actx.state") == 'running', 'odsłuch odblokowuje dźwięk iPada')
+    check(await page.evaluate("userSongs.length") == before, 'odsłuch niczego nie zapisuje')
+    await page.click('.dv >> nth=0 >> .pv')
+    check(await page.evaluate("pv.src") == '', 'drugie stuknięcie zatrzymuje odsłuch')
+    await page.click('.dv >> nth=0 >> .pv')
+    await page.wait_for_function("pv.src !== ''", timeout=3000)
+    await page.click('#catPlay')
+    await page.wait_for_function("playing", timeout=3000)
+    r = await page.evaluate("({t: song.title, home: document.body.classList.contains('home'), pv: pv.src, mode: S.mode})")
+    check(r == {'t': 'ABBA – Dancing Queen', 'home': False, 'pv': '', 'mode': 'wait'} and HITS['lakh'] == 1, '„Zagraj teraz”: otwiera i startuje, plik pobrany raz ' + str(r) + str(HITS['lakh']))
+    await page.click('#backBtn')
+    check(await page.is_visible('#catalog') and await page.input_value('#catQ') == 'dancig queen', 'powrót z grania do wyników')
+
+    # Billboard: hity z rokiem, sama melodia
+    await page.fill('#catQ', 'ed sheeran')
+    n = await names()
+    check(set(n[:4]) == {'Ed Sheeran – Shivers', 'Ed Sheeran – Perfect', 'Ed Sheeran – Shape of You', 'Ed Sheeran – Thinking Out Loud'}, 'hity Eda Sheerana ' + str(n[:4]))
+    await page.click('.cat:has-text("Shivers")')
+    check('hit 2022' in await page.text_content('.dtop') and 'Sama melodia' in await page.text_content('.dvers') and
+          (await page.evaluate("cat.sel.vers[0].url")).endswith('/bimmuda_dataset/2022/5/2022_05_full.mid'), 'Billboard: rok hitu, sama melodia, adres pliku')
+    await page.click('#catAdd')
+    await page.wait_for_function("userSongs.some(u => u.src === 'billboard:2022/5/2022_05_full.mid')", timeout=3000)
+    check(await page.evaluate("songUrl({src: 'lakh:ABBA/Dancing_Queen'}).then(u => u.endsWith('/ABBA/Dancing_Queen.mid'))"), 'adres brakującego pliku odtworzony z src')
+
+    # przeglądanie: kategorie, rzędy, „Więcej: …”, wykonawcy
+    await page.click('#catClear')
+    heads = await page.eval_on_selector_all('#catList .nhead h2', 'e => e.map(x => x.textContent)')
+    check('Łatwe melodie wielkich hitów' in heads and any(h.startswith('Więcej: ') for h in heads) and await page.eval_on_selector_all('.ncard2', 'e => e.length') > 30, '„Dla Ciebie”: rzędy okładek ' + str(heads))
+    for k in ('hits', 'pop', 'dance', 'classic', 'xmas', 'kids'):
+        await page.click(f'#catCats [data-k={k}]')
+        c = await page.eval_on_selector_all('.ncard2', 'e => e.length')
+        check(c >= 5, 'kategoria %s ma utwory (%d)' % (k, c))
+    await page.click('.ncard2 >> nth=0')
+    check(await page.is_visible('#catDet') and await page.is_visible('#catPlay'), 'stuknięcie w okładkę otwiera panel')
+    await page.click('#catCats [data-k=artists]')
+    await page.click('.nart button:has-text("ABBA")')
+    check(await page.input_value('#catQ') == 'ABBA' and (await names())[0].startswith('ABBA –'), 'wykonawca z listy A–Z')
+    await page.set_viewport_size({'width': 820, 'height': 1180})
+    await page.fill('#catQ', 'queen')
+    check(not await page.is_visible('#catDet'), 'w pionie panel dopiero po wybraniu utworu')
+    await page.click('.cat >> nth=1')
+    await page.click('#detClose')
+    check(not await page.is_visible('#catDet'), 'w pionie panel zamyka „×”')
+    await page.set_viewport_size({'width': 1180, 'height': 820})
+    await page.click('#catClear')
+    await page.click('#homeTabs [data-tab=lib]')
+    await page.evaluate("stop(); song = BUILTIN.find(b => suggestVoice(b).v === 'piano')")  # następne testy słuchają fortepianu
+    row = await page.evaluate("[...document.querySelectorAll('#lib .song')].map(e => e.textContent).find(t => t.includes('Shivers'))")
+    check(row is not None and row.startswith('Ed SheeranShivers') and 'Billboard' in row, 'biblioteka: wykonawca, tytuł i źródło ' + str(row))
 
 
 async def storage_tests(page, check):
@@ -1168,126 +1274,20 @@ async def main():
         await go_home(page)
         await page.fill('#libQ', 'chopin testowy')  # Lakh tego nie zna, więc wyniki są tylko z podstawionych bibliotek
         await page.press('#libQ', 'Enter')
-        await page.wait_for_selector('.cat', timeout=3000)
-        check(await page.evaluate("document.querySelector('#catalog').classList.contains('open') && document.querySelector('#catQ').value === 'chopin testowy'"),
-              'Enter w wyszukiwarce biblioteki (nic nie pasuje) szuka w katalogu')
+        await page.wait_for_selector('.nsub, .cat', timeout=5000)
+        check(await page.evaluate("homeTab === 'new' && document.querySelector('#catQ').value === 'chopin testowy'") and await page.is_visible('#catalog'),
+              'Enter w wyszukiwarce biblioteki (nic nie pasuje) szuka w „Nowych utworach”')
         await page.evaluate("document.querySelector('#libQ').value = ''; renderLib()")
-        sugg = await page.eval_on_selector_all('#catSugg .sgroup', 'els => els.map(e => e.textContent)')
-        check(len(sugg) >= 3 and any('Better Off Alone' in g for g in sugg) and any('ABBA' in g for g in sugg), 'podpowiedzi pop i dance ' + str(sugg))
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles == ['Chopin nocturne test', 'Chopin Waltz Test'], 'katalog pokazuje wyniki z obu bibliotek ' + str(titles))
-
-        # Poziom trudności: liczony w tle z pobranych plików
-        await page.wait_for_selector('.cat .lvl.l3', timeout=3000)
-        await page.wait_for_selector('.cat .lvl.l1', timeout=3000)
-        lv = await page.eval_on_selector_all('.cat .lvl', 'els => els.map(e => e.textContent)')
-        check(lv == ['Łatwe', 'Trudne'], 'katalog pokazuje poziom trudności ' + str(lv))
-        await page.click('#catLvlSeg >> text=Łatwe')
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles == ['Chopin nocturne test'], 'filtr „Łatwe” ' + str(titles))
-        await page.click('#catLvlSeg >> text=Trudne')
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles == ['Chopin Waltz Test'], 'filtr „Trudne” ' + str(titles))
-        await page.click('#catLvlSeg >> text=Średnie')
-        check('nie ma utworów na poziomie' in await page.text_content('#catMsg'), 'pusty poziom pokazuje komunikat')
-        await page.click('#catLvlSeg >> text=Każdy poziom')
-        check(await page.eval_on_selector_all('.cat', 'e => e.length') == 2, '„Każdy poziom” pokazuje wszystko')
-        check(await page.evaluate("JSON.parse(localStorage.getItem('sk_levels'))['bitmidi:222'].l") == 3, 'poziomy są zapamiętane')
-
-        await page.click('.cat >> nth=0 >> text=Pobierz')
-        await page.wait_for_selector('.cat >> nth=0 >> text=Mam', timeout=3000)
-        check(HITS['commons'] == 1, 'pobranie nie ściąga pliku drugi raz (zapytań: %d)' % HITS['commons'])
-        check(await page.evaluate("userSongs[0].lvl") == 1, 'pobrany utwór ma zapisany poziom')
-        check('Łatwe' in await page.text_content('#lib'), 'poziom widać w „Moje utwory”')
-        check(await page.evaluate("userSongs.some(u => u.src === 'commons:111')"), 'pobrany utwór trafia do „Moje utwory”')
-        check(await page.evaluate("JSON.parse(localStorage.getItem('sk_songs')).length") == 1, 'pobrany utwór jest zapisany')
-        await page.check('#catMissing')
-        check(await page.eval_on_selector_all('.cat', 'e => e.length') == 1, 'filtr „tylko te, których nie mam” ukrywa pobrane')
-        await page.uncheck('#catMissing')
-        await page.click('.cat >> nth=0 >> text=Mam')
-        check(not await page.evaluate("document.querySelector('#catalog').classList.contains('open')"), '„Mam – graj” zamyka katalog')
-        check(await page.text_content('#songTitle') == 'Chopin nocturne test', '„Mam – graj” otwiera utwór')
-
-        # Lakh: spis z lakh.json (prawdziwy plik), pliki z raw.githubusercontent.com (podstawione)
-        await open_catalog(page)
-        await page.click('#catSrcSeg >> text=Lakh')
-        await page.fill('#catQ', 'dancing queen')
-        await page.press('#catQ', 'Enter')
-        await page.wait_for_selector('.cat .badge.lakh', timeout=5000)
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles[0] == 'ABBA – Dancing Queen' and 'ABBA – Dancing Queen (wersja 2)' in titles, 'Lakh znajduje piosenki ' + str(titles[:3]))
-        url = await page.evaluate("cat.items[0].url")
-        check(url.startswith('https://raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/') and url.endswith('/ABBA/Dancing_Queen.mid'), 'adres pliku Lakh ' + url)
-        await page.fill('#catQ', 'beatles let it be')
-        await page.press('#catQ', 'Enter')
-        await page.wait_for_selector('.cat .badge.lakh', timeout=5000)
-        check((await page.text_content('.cat .t b')).startswith('The Beatles – Let It Be'), 'Lakh: wykonawca + tytuł w zapytaniu')
-
-        # Odsłuch przed pobraniem
-        await page.wait_for_function("catA.active === 0 && !catA.queue.length", timeout=5000)
-        HITS['lakh'] = 0
-        await page.evaluate("catA.buf.clear()")
-        before = await page.evaluate("userSongs.length")
-        await page.click('.cat >> nth=0 >> button.pv')
-        await page.wait_for_function("pv.src !== ''", timeout=3000)
-        check('Stop' in await page.text_content('.cat >> nth=0 >> button.pv') or '■' in await page.text_content('.cat >> nth=0 >> button.pv'), 'odsłuch gra (przycisk Stop)')
-        check(await page.evaluate("[...pv.mel].length") == 1, 'odsłuch wyróżnia melodię')
-        check(await page.evaluate("!!unlockEl && !unlockEl.paused"), 'odsłuch odblokowuje dźwięk iPada (ciche <audio> gra)')
-        check(await page.evaluate("actx.state") == 'running', 'AudioContext działa')
-        check(await page.evaluate("userSongs.length") == before, 'odsłuch niczego nie zapisuje')
-        await page.click('.cat >> nth=0 >> button.pv')
-        check(await page.evaluate("pv.src") == '', 'drugie stuknięcie zatrzymuje odsłuch')
-        await page.click('.cat >> nth=0 >> text=Pobierz')
-        await page.wait_for_selector('.cat >> nth=0 >> text=Mam', timeout=3000)
-        check(HITS['lakh'] == 1, 'po odsłuchu pobranie nie ściąga pliku drugi raz (zapytań: %d)' % HITS['lakh'])
-        await page.click('.cat >> nth=0 >> button.pv')
-        await page.wait_for_function("pv.src !== ''", timeout=3000)
-        await page.click('#closeCatalog')
-        check(await page.evaluate("pv.src") == '', 'zamknięcie katalogu zatrzymuje odsłuch')
-
-        # Hity (Billboard): spis z bimmuda.json (prawdziwy plik), pliki z raw.githubusercontent.com (podstawione)
-        await open_catalog(page)
-        sugg = await page.eval_on_selector_all('#catSugg .sgroup', 'els => els.map(e => e.textContent)')
-        check(any('Nowe hity' in g and 'Ed Sheeran' in g and 'Justin Bieber' in g for g in sugg), 'podpowiedzi „Nowe hity” ' + str(sugg))
-        await page.click('#catSrcSeg >> text=Billboard')
-        await page.fill('#catQ', 'ed sheeran')
-        await page.press('#catQ', 'Enter')
-        await page.wait_for_selector('.cat .badge.billboard', timeout=5000)
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles == ['Ed Sheeran – Shivers', 'Ed Sheeran – Perfect', 'Ed Sheeran – Shape of You', 'Ed Sheeran – Thinking Out Loud'],
-              'Billboard: hity Eda Sheerana, najnowsze najpierw ' + str(titles))
-        url = await page.evaluate("cat.items[0].url")
-        check(url.startswith('https://raw.githubusercontent.com/madelinehamilton/BiMMuDa/') and url.endswith('/bimmuda_dataset/2022/5/2022_05_full.mid'),
-              'adres pliku Billboard ' + url)
-        meta = await page.text_content('.cat >> nth=0 >> small')
-        check('hit 2022' in meta and 'sama melodia' in meta, 'Billboard: rok hitu i „sama melodia” ' + meta)
-        await page.click('#catSrcSeg >> text=Wszystkie')
-        await page.click('#catSugg >> text=Justin Bieber')
-        await page.wait_for_selector('.cat .badge.billboard', timeout=5000)
-        titles = await page.eval_on_selector_all('.cat .t b', 'els => els.map(e => e.textContent)')
-        check(titles[0] == 'Justin Bieber – Love Yourself' and 'Kid Laroi and Justin Bieber – Stay' in titles,
-              '„Wszystkie”: hity Biebera z Billboardu na górze ' + str(titles[:5]))
-        await page.wait_for_function("catA.active === 0 && !catA.queue.length", timeout=5000)
-        await page.click('.cat >> nth=0 >> text=Pobierz')
-        await page.wait_for_selector('.cat >> nth=0 >> text=Mam', timeout=3000)
-        check(await page.evaluate("userSongs.some(u => u.src === 'billboard:2016/1/2016_01_full.mid')"), 'hit z Billboardu trafia do „Moje utwory”')
-        await page.click('#closeCatalog')
-        row = await page.evaluate("[...document.querySelectorAll('#lib .song')].map(e => e.textContent).find(t => t.includes('Love Yourself'))")
-        check(row is not None and row.startswith('Justin BieberLove Yourself') and 'Billboard' in row,
-              'Billboard: wykonawca nad tytułem, źródło ' + str(row))
-
-        await page.evaluate("userSongs.length = 0; saveUser(); renderLib()")
-        await open_catalog(page)
-        await page.click('#catSrcSeg >> text=Wszystkie')
-        await page.click('#closeCatalog')
+        await catalog_tests(page, check)
 
         await mock_catalog(page, bitmidi_ok=False)
+        await page.evaluate("userSongs.length = 0; saveUser(); renderLib()")
         await open_catalog(page)
-        await page.fill('#catQ', 'nokturn')
-        await page.press('#catQ', 'Enter')
-        await page.wait_for_selector('#catMsg:has-text("BitMidi")', timeout=3000)
+        await page.fill('#catQ', 'zzqx nokturn')
+        await page.wait_for_selector('#catMsg:has-text("BitMidi")', timeout=5000)
         check(await page.eval_on_selector_all('.cat', 'e => e.length') == 1, 'gdy BitMidi nie działa, wyniki z Wikimedii dalej są')
-        await page.click('#closeCatalog')
+        await page.click('#catClear')
+        await page.click('#homeTabs [data-tab=lib]')
 
         # Dziennik
         await page.click('#openSettings')
