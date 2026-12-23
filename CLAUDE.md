@@ -58,6 +58,8 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
 - `lakh.json` – spis piosenek z Lakh MIDI (wykonawca → tytuły, ~375 KB) dla katalogu. Budowany skryptem `tools/lakh_index.py`.
 - `bimmuda.json` – spis hitów z Billboard Melodic Music Dataset (`[tytuł, wykonawca, rok, ścieżka]`, 375 utworów, 25 KB).
   Budowany skryptem `tools/bimmuda_index.py` z metadanych CSV repozytorium (duplikaty, np. Blinding Lights 2020/2021, usunięte).
+- `vault.json` – spis „Sesh's MIDI Vault” (`s`: `[tytuł, wykonawca/seria, plik, info, rodzaj g/f/a/m]`) i 11 polskich kolęd z Wikimedia Commons (`k`: `[tytuł, id, ścieżka, sekundy]`).
+  Budowany skryptem `tools/vault_index.py` (porządkuje nazwy, pomija ćwiczenia, szkice WIP, powtórki i utwory z Lakh/Billboard; poziomy liczy kodem aplikacji).
 - `swiecace-klawisze.html` przekierowuje do `./` (stary adres z zakładek).
 - Hosting: **GitHub Pages** z gałęzi `main`, folder główny. Adres: https://lukaszdomin.github.io/pianino/
   Każdy push na `main` publikuje się w 1–2 minuty.
@@ -279,7 +281,9 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
       W bibliotece tak samo: `u.ml`, `uLvl(u)`; starsze utwory uzupełnia raz `mlOldSongs()`.
     - **Panel** `renderDet()`: wersje z odsłuchem, **„Zagraj teraz”** (`catPlay()`: pobiera, otwiera, startuje) i „Dodaj”. W poziomie po prawej, w pionie (<1000 px) wysuwa się z dołu.
       Otwiera się **tylko po stuknięciu** w utwór; zamyka: „×”, drugie stuknięcie, stuknięcie obok, Escape, zmiana zakładki, „Zagraj teraz” (`catClose()`).
-    - **Przeglądanie** `catRows(tab)`: Dla Ciebie (święta w grudniu, „Więcej: wykonawca”, łatwe hity, na fortepian), Hity, Pop i rock, Dance, Klasyka, Święta, Dla dzieci, Wykonawcy A–Z.
+    - **Przeglądanie** `catRows(tab)`: Dla Ciebie (święta w grudniu, „Więcej: wykonawca”, łatwe hity, na fortepian), Hity, Pop i rock, Dance, Klasyka, Święta, Dla dzieci, Wykonawcy A–Z,
+      **Filmy i gry** (`e.g`: `g`/`f`/`a`, kolejność serii `CAT_SCREEN`). Kolędy: `e.g = 'k'`, wykonawca „Kolęda”, rząd „Polskie kolędy” (Dla Ciebie w grudniu, Święta); hasło „kolędy” daje je pierwsze (`cat.own`).
+      Brak `vault.json` nie psuje reszty spisu.
 
 ## Jak pracujemy
 
@@ -341,6 +345,10 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 | BitMidi | ✅ `bitmidi.com/api/midi/search?q=&page=` (15 na stronę, `pageTotal`) | ✅ `bitmidi.com/uploads/<id>.mid` | >100 tys. plików od internautów, licencje niejasne |
 | Lakh MIDI (clean) | ✅ u nas: `lakh.json` + szukanie w przeglądarce (20 na stronę) | ✅ `raw.githubusercontent.com/imsparsh/Lakh-MIDI-Dataset-Clean/<sha>/<Wykonawca>/<Tytuł>.mid` (CORS `*`) | 17 232 pliki, 2196 wykonawców, pop/rock/dance; zbiór C. Raffela CC-BY 4.0, pliki z internetu. Adres przypięty do commita `10c79f6`. Brak Better Off Alone. Długie czasy (np. 75 min) to był głównie błąd parsera przy SysEx (naprawiony 4.12.2026); prawdziwe śmieci na końcu pliku odcina `trimTail()` |
 | Billboard (BiMMuDa) | ✅ u nas: `bimmuda.json` + `idxFind()` | ✅ `raw.githubusercontent.com/madelinehamilton/BiMMuDa/<sha>/bimmuda_dataset/<rok>/<miejsce>/<rok>_<miejsce>_full.mid` (CORS `*`) | ręcznie spisane **główne melodie** 5 największych singli roku z Billboard Year-End Hot 100, 1950–2024 (375 utworów; M. Hamilton i in., TISMIR 2024). Sama melodia, jedna ścieżka → 341 łatwe, 34 średnie. Miejsca bywają z literą (`2a`, `2b`). Adres przypięty do commita `d9b2222` |
+| Sesh's MIDI Vault (GitHub) | ✅ u nas: `vault.json` | ✅ `raw.githubusercontent.com/Seshngames/Sesh-s-MIDI-Vault/<sha>/<plik>.mid` (CORS `*`) | 959 plików, 860 utworów: gry, filmy, seriale, anime, rock/metal, trochę popu. Repozytorium **bez podanej licencji**; plików nie kopiujemy. Adres przypięty do commita `1cea1ab` |
+| Kolędy polskie (Wikimedia Commons) | ✅ u nas: `vault.json` (`k`) | ✅ `upload.wikimedia.org` | 11 kolęd, aranżacja Marcin Kuczewski, Stowarzyszenie Wikimedia Polska, CC BY 3.0 PL (na stronie pliku też CC BY-SA 3.0) |
+| ADL Piano MIDI (`lucasnfe/adl-piano-midi`) | – | ⚠️ jedna paczka zip 37 MB (raw, CORS `*`) | 11 087 plików, ok. 7900 tytułów spoza naszego spisu; sam fortepian, większość to partie wycięte z aranżacji (czasem bez melodii). Nie dodane – pomysł na później |
+| marmooo/classical-midi-db (GitHub) | – | ✅ raw, osobne pliki | 37,6 tys. plików: klasyka (m.in. Mutopia, piano-midi.de), chorały, melodie ludowe, wolne licencje. Nie dodane – pomysł na później |
 | Mutopia Project | ❌ brak CORS | ❌ | |
 | piano-midi.de | ❌ brak CORS (i tylko http) | ❌ | |
 | shadowshahriar/midi (GitHub) | – | ✅ raw | tylko 37 plików, „pożyczone” z kanałów YouTube – nie dodane |
@@ -373,14 +381,16 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
   brakujące pliki pobierane znowu ze źródła. Bez serwera i bez kont. Zapis poza iPadem (np. plik w repozytorium przez API GitHuba)
   wymagałby tokenu trzymanego na iPadzie – odłożone, dopóki nie okaże się, że Web MIDI Browser czyści całą pamięć strony.
 
-- Źródła utworów – szukane 23.12.2026, nic nowego nie dodane: POP909 (chiński pop), GiantMIDI-Piano (klasyka, nagrania wykonań, paczka zip), Pop-K (melodie bez tytułów), kpop_midi. Darmowego zbioru polskich ani najnowszych piosenek z CORS nie znaleźliśmy.
+- Źródła utworów – szukane 23.12.2026 dwa razy; dodane Sesh's MIDI Vault i polskie kolędy (tabela wyżej). Odrzucone: POP909 (chiński pop), GiantMIDI-Piano (klasyka, nagrania wykonań, paczka zip), Pop-K (melodie bez tytułów), kpop_midi. Darmowego zbioru polskich ani najnowszych piosenek z CORS nie znaleźliśmy.
 
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
 - [ ] Sprawdzić na iPadzie „Nowe utwory” (23.12.2026): czy pisanie jest płynne (w dzienniku „KATALOG: spis – … ms”), czy wyniki z BitMidi i Wikimedii dochodzą i dobrze się łączą z wersjami
       (w sesji oba serwisy były niedostępne, sprawdzone na podstawionych odpowiedziach), czy „Polecana” wersja jest zwykle dobra, czy klawiatura ekranowa nie zasłania wyników.
-      Pomysły: polskie kolędy jako utwory wbudowane, więcej polskich nazw w `CAT_PL`.
+      Pomysły: więcej polskich nazw w `CAT_PL`.
+- [ ] Sprawdzić na iPadzie (23.12.2026): kolędy – czy automat wybiera właściwą melodię (plików nie dało się pobrać w sesji, w testach podstawione), „Filmy i gry”, jakość plików z Sesh.
+- [ ] Pomysł: ADL Piano MIDI (po odsianiu plików bez melodii) i klasyka z classical-midi-db.
 - [ ] Sprawdzić na iPadzie wygląd „Światło” (23.12.2026): płynność wodospadu 3D (w dzienniku „WODOSPAD 3D: … ms na klatkę”), przesuwanie karuzeli palcem,
       czy „Graj” ze startu odblokowuje dźwięk, przewijanie okładek przy wielu utworach, czy daleka nuta w 3D jest czytelna z pulpitu.
       Pomysły: 3D bliżej / dalej (regulacja `F3.secs`), pięciolinia i „Bez nut” w kolorze utworu, katalog w stylu okładek.
@@ -445,6 +455,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 23.12.2026: **nowe utwory w katalogu**: Sesh's MIDI Vault (860 utworów: gry, filmy, anime, rock) i 11 polskich kolęd; kategoria „Filmy i gry”, rząd „Polskie kolędy”,
+  polskie nazwy (wiedźmin, gra o tron…); `vault.json`, `tools/vault_index.py`, testy w `catalog_tests`.
 
 - 23.12.2026: „Nowe utwory”: panel utworu w poziomie otwierał się sam i nie dało się go zamknąć – teraz tylko po stuknięciu i z „×”.
   Łukasz potwierdził na iPadzie: nowy wygląd i wyszukiwarka działają płynnie.
