@@ -268,6 +268,18 @@ https://github.com/vhorvath2010/open-one-piano/blob/main/PROTOCOL.md
     - Legenda nad wodospadem (`renderLegend()`) jest też **wyborem ręki** (`setHand()`; w Pokazie sama legenda). W 3D seria trafień stoi na środku nad horyzontem.
     - Stare ustawienia: raz (`S.lookVer: 3`) włączany wodospad 3D i okładki.
 
+  - **„Nowe utwory”** (23.12.2026, makieta I; **zastępuje okno Katalogu i `CAT_SUGG`, `idxFind()`, `catLakh()`, `catBillboard()` opisane wyżej**): trzecia zakładka (`#catalog`, `body.tnew`,
+    `homeTab === 'new'`; z grania wraca się do wyników). Stan w `cat`, spis w `nx`.
+    - **Spis** `nxLoad()`: `lakh.json` + `bimmuda.json` + **`lakh-info.json`** → wpisy `{a, t, vers, n, y}`: wszystkie wersje utworu w jednym wierszu, od najlepiej ocenionej; `n` (ile plików) = popularność.
+      `lakh-info.json`: 7 znaków na plik (poziom melodii, poziom całości, ścieżki, czas, rodzaj p/m/s/x/d, ocena) + poprawione nazwy wykonawców. Budują go `tools/lakh_analyze.py`
+      (kod aplikacji na sklonowanych zbiorach, ~1,5 min) i `tools/lakh_info.py`. **Po zmianie `parseMidi()`, `defaultTracks()` albo `songLevel()` trzeba go przeliczyć**; kolejność plików musi się zgadzać z `lakh.json`.
+    - **Szukanie** `nxFind(q)` przy każdej literze: początki słów, literówki (`typo()`, od 4 liter 1 błąd, od 7 – 2), potem wykonawca/tytuł i popularność; `fix` = poprawna pisownia („Wyniki dla …”).
+      Polskie nazwy: `CAT_PL` / `catTranslate()` („cicha noc” → „silent night”). BitMidi i Wikimedia: `catOnline()` 0,7 s po ostatniej literze, `catAddWeb()` dokleja wersje do znanych utworów, reszta pod „Więcej z internetu”.
+    - **Poziom** = poziom **samej melodii** (`melLevel()`, tego, co domyślnie ćwiczę); w panelu też poziom całości. Wyniki z internetu liczy w tle `catInfo()` (`sk_levels`: `{l, m, t, d, k}`).
+      W bibliotece tak samo: `u.ml`, `uLvl(u)`; starsze utwory uzupełnia raz `mlOldSongs()`.
+    - **Panel** `renderDet()`: wersje z odsłuchem, **„Zagraj teraz”** (`catPlay()`: pobiera, otwiera, startuje) i „Dodaj”. W poziomie po prawej, w pionie (<1000 px) wysuwa się z dołu.
+    - **Przeglądanie** `catRows(tab)`: Dla Ciebie (święta w grudniu, „Więcej: wykonawca”, łatwe hity, na fortepian), Hity, Pop i rock, Dance, Klasyka, Święta, Dla dzieci, Wykonawcy A–Z.
+
 ## Jak pracujemy
 
 1. Łukasz zaczyna nową rozmowę od zdania „Pracujemy nad lukaszdomin/pianino” i pisze, co chce zmienić.
@@ -286,6 +298,7 @@ Zasady:
 ## Stan (23.12.2026)
 
 Gotowe i działa:
+- **Zakładka „Nowe utwory”** (23.12.2026): szukanie przy pisaniu, odporne na literówki, jeden wiersz na utwór z wyborem wersji, poziom melodii i całości, „Zagraj teraz”, kategorie z okładkami.
 - **Nowy wygląd „Światło”** (23.12.2026): ekran startowy z karuzelą okładek i „Graj” jednym stuknięciem, biblioteka z okładkami, **wodospad 3D z przełącznikiem 2D**,
   wybór ręki na ekranie grania. Na iPadzie jeszcze niesprawdzone.
 - 6 wbudowanych utworów: Wlazł kotek, Panie Janie, Mrugaj gwiazdko, Oda do radości, Dla Elizy (początek, obie ręce), Gama C-dur.
@@ -359,9 +372,14 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
   brakujące pliki pobierane znowu ze źródła. Bez serwera i bez kont. Zapis poza iPadem (np. plik w repozytorium przez API GitHuba)
   wymagałby tokenu trzymanego na iPadzie – odłożone, dopóki nie okaże się, że Web MIDI Browser czyści całą pamięć strony.
 
+- Źródła utworów – szukane 23.12.2026, nic nowego nie dodane: POP909 (chiński pop), GiantMIDI-Piano (klasyka, nagrania wykonań, paczka zip), Pop-K (melodie bez tytułów), kpop_midi. Darmowego zbioru polskich ani najnowszych piosenek z CORS nie znaleźliśmy.
+
 ## Do zrobienia / pomysły
 
 (Łukasz decyduje o kolejności. Claude dopisuje tu pomysły, które padną w rozmowie.)
+- [ ] Sprawdzić na iPadzie „Nowe utwory” (23.12.2026): czy pisanie jest płynne (w dzienniku „KATALOG: spis – … ms”), czy wyniki z BitMidi i Wikimedii dochodzą i dobrze się łączą z wersjami
+      (w sesji oba serwisy były niedostępne, sprawdzone na podstawionych odpowiedziach), czy „Polecana” wersja jest zwykle dobra, czy klawiatura ekranowa nie zasłania wyników.
+      Pomysły: polskie kolędy jako utwory wbudowane, więcej polskich nazw w `CAT_PL`.
 - [ ] Sprawdzić na iPadzie wygląd „Światło” (23.12.2026): płynność wodospadu 3D (w dzienniku „WODOSPAD 3D: … ms na klatkę”), przesuwanie karuzeli palcem,
       czy „Graj” ze startu odblokowuje dźwięk, przewijanie okładek przy wielu utworach, czy daleka nuta w 3D jest czytelna z pulpitu.
       Pomysły: 3D bliżej / dalej (regulacja `F3.secs`), pięciolinia i „Bez nut” w kolorze utworu, katalog w stylu okładek.
@@ -412,8 +430,6 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       czy wodospad jest płynny na całej wysokości.
 - [ ] Sprawdzić etap 1 na iPadzie: czy czcionki z Google Fonts się wczytują w Web MIDI Browser, czytelność dużej nazwy nuty z pulpitu,
       czy pływający odtwarzacz nie zasłania nut w pionie i w poziomie.
-- [ ] Poziom liczony też dla pojedynczej ścieżki (np. sama melodia z piosenki z BitMidi). (Filtr poziomu w „Moje utwory” już jest – na razie po poziomie całego pliku).
-      Ważne teraz, gdy jest Lakh: prawie każda piosenka wychodzi „Trudne”, choć sama melodia (⭐) bywa łatwa.
 - [ ] Sprawdzić na iPadzie, czy po poprawce odsłuch gra (wpis „DŹWIĘK:” w dzienniku) i czy wybór melodii trafia na prawdziwych plikach.
 - [ ] Sprawdzić na iPadzie fortepian: czas wczytywania (wpis „FORTEPIAN: gotowy … dekodowanie … ms”), głośność względem dawnego dźwięku,
       czy po zamknięciu Web MIDI Browser próbki zostają (wpis „z pamięci iPada”).
@@ -428,6 +444,9 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
       bemole zamiast krzyżyków w tonacjach bemolowych, regulacja wysokości widoku / szybkości wodospadu.
 
 ## Dziennik zmian
+
+- 23.12.2026: **zakładka „Nowe utwory” zamiast okna Katalogu** (Łukasz: wyszukiwarka „trochę słaba”, wybrał wszystkie propozycje): literówki, jeden wiersz na utwór, popularność, poziom melodii
+  (cały plik: 92% „Trudne”; sama melodia: 78% „Łatwe”) także w bibliotece, polskie nazwy, kategorie, „Zagraj teraz”; `lakh-info.json` i dwa skrypty w `tools/`; test `catalog_tests`.
 
 - 23.12.2026: **wygląd „Światło”** (Łukasz: „aplikacja ma być ciekawa, nowoczesna”; płaskie makiety E–G odrzucone, wybrany kierunek H „podoba mi się widok 3D”,
   2D ma zostać jako opcja): ekran startowy z karuzelą okładek 3D, okładki ze świetlnych linii, wodospad 3D / 2D, wybór ręki na ekranie grania, ciemna neutralna paleta,
