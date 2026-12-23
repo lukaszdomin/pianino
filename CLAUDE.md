@@ -389,7 +389,7 @@ Sprawdzone 11.11.2026 ze strony lukaszdomin.github.io:
 - [ ] Sprawdzić na iPadzie „Nowe utwory” (23.12.2026): czy pisanie jest płynne (w dzienniku „KATALOG: spis – … ms”), czy wyniki z BitMidi i Wikimedii dochodzą i dobrze się łączą z wersjami
       (w sesji oba serwisy były niedostępne, sprawdzone na podstawionych odpowiedziach), czy „Polecana” wersja jest zwykle dobra, czy klawiatura ekranowa nie zasłania wyników.
       Pomysły: więcej polskich nazw w `CAT_PL`.
-- [ ] Sprawdzić na iPadzie (23.12.2026): kolędy – czy automat wybiera właściwą melodię (plików nie dało się pobrać w sesji, w testach podstawione), „Filmy i gry”, jakość plików z Sesh.
+- [ ] Sprawdzić na iPadzie (23.12.2026): kolędy – czy automat wybiera właściwą melodię (sprawdzone w przeglądarce na opublikowanej stronie: wszystkie 11 się pobiera, 9 łatwych, 1 średnia, 1 trudna; BitMidi i Wikimedia też odpowiadają), „Filmy i gry”, jakość plików z Sesh.
 - [ ] Pomysł: ADL Piano MIDI (po odsianiu plików bez melodii) i klasyka z classical-midi-db.
 - [ ] Sprawdzić na iPadzie wygląd „Światło” (23.12.2026): płynność wodospadu 3D (w dzienniku „WODOSPAD 3D: … ms na klatkę”), przesuwanie karuzeli palcem,
       czy „Graj” ze startu odblokowuje dźwięk, przewijanie okładek przy wielu utworach, czy daleka nuta w 3D jest czytelna z pulpitu.
