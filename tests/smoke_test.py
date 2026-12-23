@@ -1045,11 +1045,36 @@ async def catalog_tests(page, check):
     await page.wait_for_function("userSongs.some(u => u.src === 'billboard:2022/5/2022_05_full.mid')", timeout=3000)
     check(await page.evaluate("songUrl({src: 'lakh:ABBA/Dancing_Queen'}).then(u => u.endsWith('/ABBA/Dancing_Queen.mid'))"), 'adres brakującego pliku odtworzony z src')
 
+    # Sesh's MIDI Vault (gry, filmy) i polskie kolędy
+    await page.fill('#catQ', 'wiedźmin')
+    n = await names()
+    check(len(n) >= 10 and all(x.startswith('The Witcher –') for x in n[:10]), '„wiedźmin” znajduje The Witcher ' + str(n[:3]))
+    await page.click('.cat:has-text("Toss a Coin")')
+    check((await page.evaluate("cat.sel.vers[0].url")).startswith('https://raw.githubusercontent.com/Seshngames/Sesh-s-MIDI-Vault/') and await page.evaluate("cat.sel.vers[0].m") > 0, 'Sesh: adres pliku i poziom')
+    await page.click('#catAdd')
+    await page.wait_for_function("userSongs.some(u => u.src.startsWith('vault:Witcher'))", timeout=3000)
+    r = await page.evaluate("(() => { const u = userSongs.find(u => u.src.startsWith('vault:')), p = songParts(u); return songUrl({src: u.src}).then(x => [p.artist, p.srcName, x === u.url]); })()")
+    check(r == ['The Witcher', 'Sesh', True], 'Sesh w bibliotece, adres odtworzony z src ' + str(r))
+    await page.fill('#catQ', 'kolędy')
+    n = await names()
+    check(len([x for x in n[:11] if x.startswith('Kolęda – ')]) == 11 and 'christmas carol' not in await page.text_content('.nres'), '„kolędy” daje najpierw 11 polskich kolęd ' + str(n[:3]))
+    await idle()
+    await page.wait_for_timeout(200)
+    check(await page.evaluate("nx.list.filter(e => e.g === 'k').every(e => entryInfo(e) && entryInfo(e).m > 0)"), 'poziom kolęd policzony po pobraniu')
+    await page.fill('#catQ', 'lulajze')
+    check((await names())[0] == 'Kolęda – Lulajże, Jezuniu', 'kolęda po tytule bez polskich znaków')
+    await page.click('.cat >> nth=0')
+    await page.click('#catPlay')
+    await page.wait_for_function("playing", timeout=3000)
+    check(await page.evaluate("song.title") == 'Kolęda – Lulajże, Jezuniu' and await page.evaluate("voiceOf(song)") is not None, 'kolęda: „Zagraj teraz”')
+    await page.click('#backBtn')
+    check(await page.evaluate("nxLoad().then(l => l.every(e => e.vers.every(v => v.url)))"), 'każda wersja ma adres')
+
     # przeglądanie: kategorie, rzędy, „Więcej: …”, wykonawcy
     await page.click('#catClear')
     heads = await page.eval_on_selector_all('#catList .nhead h2', 'e => e.map(x => x.textContent)')
     check('Łatwe melodie wielkich hitów' in heads and any(h.startswith('Więcej: ') for h in heads) and await page.eval_on_selector_all('.ncard2', 'e => e.length') > 30, '„Dla Ciebie”: rzędy okładek ' + str(heads))
-    for k in ('hits', 'pop', 'dance', 'classic', 'xmas', 'kids'):
+    for k in ('hits', 'pop', 'dance', 'screen', 'classic', 'xmas', 'kids'):
         await page.click(f'#catCats [data-k={k}]')
         c = await page.eval_on_selector_all('.ncard2', 'e => e.length')
         check(c >= 5, 'kategoria %s ma utwory (%d)' % (k, c))

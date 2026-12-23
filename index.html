@@ -2587,6 +2587,7 @@ async function songUrl(u) {
   if (kind === 'bitmidi') return 'https://bitmidi.com/uploads/' + rest + '.mid';
   if (kind === 'lakh') { await nxLoad(); const j = rest.indexOf('/'); return nx.repo.lakh + encodeURIComponent(rest.slice(0, j)) + '/' + encodeURIComponent(rest.slice(j + 1) + '.mid'); }
   if (kind === 'billboard') { await nxLoad(); return nx.repo.billboard + rest; }
+  if (kind === 'vault') { await nxLoad(); return nx.repo.vault ? nx.repo.vault + enc(rest + '.mid') : null; }
   if (kind === 'commons') {
     const j = await catFetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&pageids=' + enc(rest));
     const p = j.query && j.query.pages && j.query.pages[rest];
@@ -2643,7 +2644,7 @@ function levelOldSongs() {
    Najpierw pobrane (najnowsze na górze), potem wbudowane. Wyszukiwarka w nagłówku filtruje od razu,
    a „Szukaj w katalogu” / Enter (gdy nic nie pasuje) przenosi zapytanie do Katalogu.
    Usuwanie tylko w trybie „Edytuj”, żeby nie skasować utworu przypadkowym stuknięciem. */
-const LIB_SRC = {commons: 'Wikimedia', bitmidi: 'BitMidi', lakh: 'Lakh', billboard: 'Billboard'};
+const LIB_SRC = {commons: 'Wikimedia', bitmidi: 'BitMidi', lakh: 'Lakh', billboard: 'Billboard', vault: 'Sesh'};
 const ROLL_N = 28;                 // tyle kroków melodii w miniaturze
 let libEditing = false, libOrder = [];  // libOrder: karty w kolejności z biblioteki (do „Dalej: …” po utworze)
 // (catClean zamienia pusty tekst na „bez tytułu”, więc pusty sprawdzamy osobno)
@@ -2652,7 +2653,7 @@ const libNorm = s => { s = String(s).trim(); return s ? catNorm(s.replace(/ł/g,
 function songParts(u) {
   const srcName = u.src ? LIB_SRC[u.src.split(':')[0]] || '' : 'własny plik';
   let title = u.title, artist = '';
-  if (u.src && /^(lakh|billboard):/.test(u.src)) {
+  if (u.src && /^(lakh|billboard|vault):/.test(u.src)) {
     const k = title.indexOf(' – ');
     if (k > 0) { artist = title.slice(0, k); title = title.slice(k + 3); }
   }
@@ -3106,18 +3107,21 @@ function trkAllUI() {
    Biblioteki, które pozwalają na pobieranie prosto z przeglądarki (CORS):
    - Wikimedia Commons: pliki na wolnych licencjach, głównie klasyka i muzyka ludowa;
    - BitMidi: ponad 100 tys. plików wgranych przez użytkowników, także muzyka rozrywkowa;
-   - Lakh MIDI (pop do ok. 2010) i Billboard (melodie hitów 1950–2024): spisy u nas, pliki z GitHuba. */
-const CAT_NAMES = {commons: 'Wikimedia', bitmidi: 'BitMidi', lakh: 'Lakh', billboard: 'Billboard'};
+   - Lakh MIDI (pop do ok. 2010), Billboard (melodie hitów 1950–2024) i Sesh's MIDI Vault (gry, filmy, anime, rock): spisy u nas, pliki z GitHuba. */
+const CAT_NAMES = {commons: 'Wikimedia', bitmidi: 'BitMidi', lakh: 'Lakh', billboard: 'Billboard', vault: 'Sesh'};
 /* kategorie „Nowych utworów”: wykonawcy (tak jak w spisie) i gotowe zapytania do bibliotek w internecie */
-const CAT_TABS = [['you', 'Dla Ciebie'], ['hits', 'Hity 1950–2024'], ['pop', 'Pop i rock'], ['dance', 'Dance'], ['classic', 'Klasyka'], ['xmas', 'Święta'], ['kids', 'Dla dzieci'], ['artists', 'Wykonawcy A–Z']];
+const CAT_TABS = [['you', 'Dla Ciebie'], ['hits', 'Hity 1950–2024'], ['pop', 'Pop i rock'], ['dance', 'Dance'], ['screen', 'Filmy i gry'], ['classic', 'Klasyka'], ['xmas', 'Święta'], ['kids', 'Dla dzieci'], ['artists', 'Wykonawcy A–Z']];
 const CAT_POP = ['ABBA', 'The Beatles', 'Queen', 'Michael Jackson', 'Madonna', 'Elton John', 'Bon Jovi', 'Metallica', 'Celine Dion', 'Mariah Carey', 'Backstreet Boys', 'U2', 'Roxette', 'Sting', 'Genesis', 'The Police', 'Eagles', 'Dire Straits'];
 const CAT_DANCE = ['2 Unlimited', 'Eiffel 65', 'Haddaway', 'Daft Punk', 'Darude', 'Corona', 'Culture Beat', 'Ace of Base', 'Dr. Alban', 'La Bouche', 'Captain Jack', 'Real McCoy', 'Snap', 'Technotronic', 'Scatman John', 'Vengaboys', 'Aqua', 'Alice Deejay', 'DJ BoBo', 'Modern Talking', 'Faithless', 'Robert Miles', 'Scooter', 'Bad Boys Blue', 'Fun Factory', 'Culture Club', 'Depeche Mode', 'Pet Shop Boys', 'Erasure', 'Jean-Michel Jarre', 'Jean Michel Jarre'];
 const CAT_CLASSIC = ['Ludwig van Beethoven', 'Frederic Chopin', 'Johann Sebastian Bach', 'Wolfgang Amadeus Mozart', 'Claude Debussy', 'Erik Satie', 'Antonio Vivaldi', 'Franz Schubert', 'Robert Schumann', 'Franz Liszt', 'Johannes Brahms', 'Scott Joplin', 'Edvard Grieg', 'Georges Bizet', 'Isaac Albeniz', 'Enrique Granados', 'Domenico Scarlatti', 'Gabriel Faure', 'Leo Delibes', 'Charles Gounod', 'Felix Mendelssohn', 'George Gershwin', 'Maurice Ravel', 'Modest Mussorgsky', 'Pyotr Ilyich Tchaikovsky', 'Sergei Rachmaninoff'];
 const CAT_XMAS = /christmas|\bxmas|jingle|silent night|\bnoel\b|rudolph|santa claus|winter wonderland|let it snow|holy night|feliz navidad/, CAT_XMAS_NO = /kinks christmas|believe in father/;
 const CAT_KIDS = /lullab|winnie|circle of life|can you feel the love|hakuna|mickey|sesame|pink panther|flintstones|muppet|chitty|yellow submarine|octopuss garden|puff the magic|la bamba|macarena|barbie girl|crocodile rock|over the rainbow|supercal|spoonful of sugar/;
+/* „Filmy i gry”: te serie pokazujemy najpierw */
+const CAT_SCREEN = ['The Witcher', 'Game of Thrones', 'Star Wars', 'Super Mario', 'The Legend of Zelda', 'Minecraft', 'Pokemon', 'Harry Potter', 'Pirates of the Caribbean', 'Spirited Away', 'Undertale', 'Tetris', 'James Bond', 'Halo', 'Jurassic Park', 'Indiana Jones', 'Mission: Impossible', 'The Mandalorian', 'Final Fantasy VII', 'Rick and Morty', 'Pink Panther', 'My Neighbor Totoro', 'Doom', 'JoJos Bizarre Adventure', 'Attack on Titan', 'TRON Legacy', 'The Office', 'Futurama', 'Stardew Valley', 'Animal Crossing'];
 const CAT_CHIPS = {
+  screen: ['Witcher', 'Game of Thrones', 'Star Wars', 'Zelda', 'Super Mario', 'Minecraft', 'Pokemon', 'Final Fantasy'],
   classic: ['Für Elise', 'Canon in D', 'Turkish March', 'Moonlight Sonata', 'Ave Maria', 'Gymnopédie', 'Nocturne', 'Swan Lake'],
-  xmas: ['Silent Night', 'Jingle Bells', 'O Holy Night', 'Deck the Halls', 'Joy to the World', 'O Tannenbaum', 'We Wish You a Merry Christmas', 'Christmas carol'],
+  xmas: ['Kolędy polskie', 'Silent Night', 'Jingle Bells', 'O Holy Night', 'Deck the Halls', 'Joy to the World', 'O Tannenbaum', 'We Wish You a Merry Christmas', 'Christmas carol'],
   kids: ['Twinkle Twinkle', 'Happy Birthday', 'Frère Jacques', 'Old MacDonald', 'Mary Had a Little Lamb', 'London Bridge', 'Yankee Doodle', 'Brahms Lullaby'],
   hits: ['Ed Sheeran', 'Justin Bieber', 'Taylor Swift', 'The Weeknd', 'Dua Lipa', 'Bruno Mars', 'Harry Styles'],
   dance: ['Better Off Alone', 'Sandstorm', 'What Is Love', 'Blue (Da Ba Dee)', 'Axel F', 'Popcorn']
@@ -3126,7 +3130,7 @@ const CAT_CHIPS = {
 const CAT_PL = Object.entries({'cicha noc': 'silent night', 'dzwonki san': 'jingle bells', 'pada snieg': 'jingle bells', 'dzyn dzyn': 'jingle bells', 'biale swieta': 'white christmas', 'swieta noc': 'holy night', 'gwiazda betlejemska': 'star of bethlehem',
   'koledy': 'christmas carol', 'koleda': 'christmas carol', 'dla elizy': 'fur elise', 'marsz turecki': 'turkish march', 'sonata ksiezycowa': 'moonlight sonata', 'ksiezycowa': 'moonlight', 'oda do radosci': 'ode to joy', 'cztery pory roku': 'four seasons', 'jezioro labedzie': 'swan lake',
   'dziadek do orzechow': 'nutcracker', 'marsz weselny': 'wedding march', 'marsz zalobny': 'funeral march', 'nad pieknym modrym dunajem': 'blue danube', 'lot trzmiela': 'flight of the bumblebee', 'krol lew': 'lion king', 'sto lat': 'happy birthday',
-  'mrugaj gwiazdko': 'twinkle twinkle', 'panie janie': 'frere jacques', 'gwiezdne wojny': 'star wars', 'rozowa pantera': 'pink panther', 'nokturn': 'nocturne', 'polonez': 'polonaise', 'preludium': 'prelude', 'walc': 'waltz', 'mazurek': 'mazurka', 'etiuda': 'etude',
+  'mrugaj gwiazdko': 'twinkle twinkle', 'panie janie': 'frere jacques', 'gwiezdne wojny': 'star wars', 'wiedzmin': 'witcher', 'gra o tron': 'game of thrones', 'grosza daj wiedzminowi': 'toss a coin', 'park jurajski': 'jurassic park', 'rodzina addamsow': 'addams family', 'spirited away w krainie bogow': 'spirited away', 'rozowa pantera': 'pink panther', 'nokturn': 'nocturne', 'polonez': 'polonaise', 'preludium': 'prelude', 'walc': 'waltz', 'mazurek': 'mazurka', 'etiuda': 'etude',
   'kolysanka': 'lullaby', 'menuet': 'minuet', 'szopen': 'chopin', 'czajkowski': 'tchaikovsky', 'titanic': 'my heart will go on', 'dirty dancing': 'time of my life', 'top gun': 'take my breath away', 'jaskiniowcy': 'flintstones', 'piraci z karaibow': 'pirates of the caribbean',
   'mission impossible': 'mission impossible', 'gdzie jest nemo': 'beyond the sea', 'plonie ognisko': 'camp fire'}).sort((a, b) => b[0].length - a[0].length);
 const CAT_MAX_BYTES = 1500000;
@@ -3182,7 +3186,8 @@ const nx = {list: null, map: new Map(), byWord: new Map(), vocab: [], artists: n
 const nxId = (na, nt) => na.split(' ').filter(w => w !== 'the' && w !== 'and').sort().join(' ') + '|' + nt;
 function nxLoad() {
   if (nx.list) return Promise.resolve(nx.list);
-  if (!nx.loading) nx.loading = Promise.all([catFetch('lakh.json'), catFetch('lakh-info.json'), catFetch('bimmuda.json')]).then(([d, info, bd]) => {
+  if (!nx.loading) nx.loading = Promise.all([catFetch('lakh.json'), catFetch('lakh-info.json'), catFetch('bimmuda.json'),
+    catFetch('vault.json').catch(e => { log('KATALOG: brak spisu vault.json (' + e.message + ')'); return null; })]).then(([d, info, bd, vd]) => {
     const t0 = performance.now(), raw = 'https://raw.githubusercontent.com/', enc = encodeURIComponent;
     const add = (a, t, na, it) => {
       const nt = lakhNorm(t), id = nxId(na, nt);
@@ -3207,6 +3212,19 @@ function nxLoad() {
       });
     });
     nx.repo = {lakh: raw + d.repo + '/' + d.sha + '/', billboard: raw + bd.repo + '/' + bd.sha + '/bimmuda_dataset/'};
+    if (vd) {   // Sesh's MIDI Vault (g – rodzaj: gra, film, anime, muzyka) i polskie kolędy z Wikimedia Commons
+      nx.repo.vault = raw + vd.repo + '/' + vd.sha + '/';
+      vd.s.forEach(([t, a, file, code, g]) => {
+        const e = add(a, t, lakhNorm(a), Object.assign(read(code, 0), {src: 'vault:' + file, source: 'vault', url: nx.repo.vault + enc(file + '.mid')}));
+        if (g !== 'm') e.g = g;
+        i++;
+      });
+      nx.carols = new Set(vd.k.map(k => 'commons:' + k[1]));
+      vd.k.forEach(([t, id, path, d]) => {
+        const e = add('Kolęda', t, 'koleda', {src: 'commons:' + id, source: 'commons', url: 'https://upload.wikimedia.org/wikipedia/commons/' + path.split('/').map(enc).join('/'), sc: 9, dur: d});
+        e.g = 'k'; e.w.push('koledy', 'polskie', 'polska'); i++;
+      });
+    }
     nx.list = [...nx.map.values()].filter(e => e.vers.length);
     nx.list.forEach(e => {
       e.vers.sort((x, y) => y.sc - x.sc);
@@ -3398,13 +3416,15 @@ function catQuery(q, keep) {
   renderCatalog();
 }
 function catLocal() {
-  cat.pl = catTranslate(cat.q);
+  cat.pl = catTranslate(cat.q); cat.own = false;
   const r = nxFind(cat.pl || cat.q); cat.list = r.list; cat.fix = r.fix;
-  if (cat.pl) { const p = nxFind(cat.q); if (p.list.length && !p.fix) cat.list = p.list.concat(cat.list.filter(e => !p.list.includes(e))); }
+  if (cat.pl) { const p = nxFind(cat.q); if (p.list.length && !p.fix) { cat.list = p.list.concat(cat.list.filter(e => !p.list.includes(e))); cat.own = true; } }
+  catQueue(cat.list.filter(e => e.g === 'k').map(e => e.vers[0]));   // kolędy: poziom liczymy z pliku, bo nie ma go w spisie
 }
 /* wyniki z internetu: „Wykonawca - Tytuł” trafia do wpisu ze spisu (kolejna wersja), reszta grupuje się po tytule */
 function catAddWeb(items) {
   items.forEach(it => {
+    if (nx.carols && nx.carols.has(it.src)) return;   // jest już w spisie
     if (it.size && it.size > CAT_MAX_BYTES) return;
     const m = /^(.{2,40}?) [–-] (.+)$/.exec(it.title), t = (m ? m[2] : it.title).replace(/\s*\(?\b(v|ver|version)?\.? ?\d{1,2}\)?$/i, '').trim() || it.title, a = m ? m[1].trim() : '';
     const known = m && (nx.map.get(nxId(lakhNorm(a), lakhNorm(t))) || nx.map.get(nxId(lakhNorm(t), lakhNorm(a))));
@@ -3435,14 +3455,18 @@ async function catOnline(more) {
 function catRows(tab) {
   const L = nx.list, pop = f => L.filter(f).sort((a, b) => b.n - a.n), one = l => { const s = new Set(); return l.filter(e => !s.has(e.na) && s.add(e.na)); }, out = [];
   const add = (name, list, q) => { if (list.length) out.push({name, list, q}); };
-  const xmas = pop(e => CAT_XMAS.test(e.nt) && !CAT_XMAS_NO.test(e.nt)), now = new Date(), easy = e => e.vers[0].m === 1;
+  const carols = L.filter(e => e.g === 'k'), xmas = pop(e => CAT_XMAS.test(e.nt) && !CAT_XMAS_NO.test(e.nt)), now = new Date(), easy = e => e.vers[0].m === 1;
   const hits = L.filter(e => e.y).sort((a, b) => b.y - a.y), inSet = names => { const s = new Set(names.map(a => nxId(lakhNorm(a), ''))); return e => s.has(nxId(e.na, '')); };
   const arts = names => names.map(a => [a, nxArtist(a)]).filter(x => x[1].length > 2).forEach(([a, l]) => add(l[0].a, l, l[0].a));
+  // rodzaj ze spisu vault.json; najpierw znane serie (CAT_SCREEN), w serii – najlepiej ocenione
+  const rank = new Map(CAT_SCREEN.map((a, i) => [nxId(lakhNorm(a), ''), i])), rk = e => { const i = rank.get(nxId(e.na, '')); return i === undefined ? 99 : i; };
+  const screen = f => L.filter(f).sort((a, b) => rk(a) - rk(b) || (a.na === b.na ? b.vers[0].sc - a.vers[0].sc : a.na < b.na ? -1 : 1));
   if (tab === 'you') {
-    if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() < 7)) add('Na święta', xmas);
+    if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() < 7)) { add('Polskie kolędy', carols); add('Na święta', xmas); }
     // wykonawcy, których już masz: ostatnio grany, ulubieni, najnowsi
     const mine = [S.last && S.last.id, ...Object.keys(S.fav), ...userSongs.slice().reverse().map(u => u.id)].map(id => userSongs.find(u => u.id === id)).filter(Boolean), seen = new Set();
     mine.forEach(u => { const g = songParts(u).group, k = nxId(lakhNorm(g), ''), l = g && !seen.has(k) && seen.size < 2 ? nxArtist(g).filter(e => !entryOwned(e)) : []; if (l.length > 2) { seen.add(k); add('Więcej: ' + l[0].a, l, l[0].a); } });
+    add('Z filmów, seriali i gier', one(screen(e => e.g && e.g !== 'k')));
     add('Łatwe melodie wielkich hitów', hits.filter(easy));
     add('Najpopularniejsze z łatwą melodią', pop(easy));
     add('Na fortepian, obie ręce', L.filter(e => e.vers.some(v => v.k === 'p' && v.sc > 4)).sort((a, b) => b.n - a.n)); if (out.length) out[out.length - 1].kind = 'p';
@@ -3451,7 +3475,10 @@ function catRows(tab) {
   } else if (tab === 'pop') { add('Najpopularniejsze', one(pop(() => true)).slice(0, 60)); arts(CAT_POP); }
   else if (tab === 'dance') { add('Najpopularniejsze', pop(inSet(CAT_DANCE))); arts(CAT_DANCE); }
   else if (tab === 'classic') { add('Najpopularniejsze', pop(inSet(CAT_CLASSIC))); arts(CAT_CLASSIC); }
-  else if (tab === 'xmas') add('Piosenki świąteczne', xmas);
+  else if (tab === 'screen') {
+    add('Filmy i seriale', one(screen(e => e.g === 'f'))); add('Gry', one(screen(e => e.g === 'g'))); add('Anime', one(screen(e => e.g === 'a')));
+    arts(CAT_SCREEN);
+  } else if (tab === 'xmas') { add('Polskie kolędy', carols); add('Piosenki świąteczne', xmas); }
   else if (tab === 'kids') add('Dla dzieci i rodziny', pop(e => CAT_KIDS.test(e.nt)));
   return out;
 }
@@ -3521,7 +3548,8 @@ function catBrowse(box) {
     r.list.slice(0, one ? 120 : 16).forEach(e => row.appendChild(catCard(e, r.kind))); s.appendChild(row); box.appendChild(s);
   });
   if (cat.tab === 'you') box.insertAdjacentHTML('beforeend', '<p class="ncredit">Skąd są utwory: <a href="https://colinraffel.com/projects/lmd/" target="_blank" rel="noopener">Lakh MIDI Dataset</a> Colina Raffela (CC-BY 4.0), ' +
-    '<a href="https://github.com/madelinehamilton/BiMMuDa" target="_blank" rel="noopener">Billboard Melodic Music Dataset</a>, a przy szukaniu także BitMidi i Wikimedia Commons. Pliki pochodzą z internetu – do własnej nauki.</p>');
+    '<a href="https://github.com/madelinehamilton/BiMMuDa" target="_blank" rel="noopener">Billboard Melodic Music Dataset</a>, <a href="https://github.com/Seshngames/Sesh-s-MIDI-Vault" target="_blank" rel="noopener">Sesh’s MIDI Vault</a>, ' +
+    'polskie kolędy: <a href="https://commons.wikimedia.org/wiki/Category:Kol%C4%99dy_polskie,_mid" target="_blank" rel="noopener">Stowarzyszenie Wikimedia Polska</a>, aranżacja Marcin Kuczewski (CC BY 3.0 PL), a przy szukaniu także BitMidi i Wikimedia Commons. Pliki pochodzą z internetu – do własnej nauki.</p>');
 }
 function catArtists(box) {
   const all = [...nx.artists.values()].filter(x => x.list.length > 2).sort((a, b) => libCmp(libKey(a.a), libKey(b.a))); let L = '', g = null;
@@ -3536,7 +3564,7 @@ function catResults(box) {
   const lvl = S.catLvl, ok = e => { if (S.catMiss && entryOwned(e)) return false; if (!lvl) return true; const i = entryInfo(e); return !!i && i.m === lvl; };
   const loc = cat.list.filter(ok), web = cat.on.filter(ok), wait = lvl ? cat.on.filter(e => !entryInfo(e)).length : 0, n = loc.length + web.length;
   const top = document.createElement('div'); top.className = 'nres';
-  const what = cat.pl || (cat.fix && cat.list.length ? cat.fix : '');
+  const what = cat.own ? '' : cat.pl || (cat.fix && cat.list.length ? cat.fix : '');
   top.innerHTML = `<span>${what ? 'Wyniki dla <b>' + esc(what) + '</b>' : n ? 'Wyniki' : ''}${n ? (what ? ', ' : ': ') + utw(n) : ''}</span><div class="nflt"><div class="pill" id="catLvlSeg" role="group" aria-label="Poziom melodii">` +
     [[0, 'Każdy poziom'], [1, 'Łatwe'], [2, 'Średnie'], [3, 'Trudne']].map(([v, t]) => `<button type="button" data-lvl="${v}" class="${v === lvl ? 'on' : ''}">${t}</button>`).join('') +
     `</div><button type="button" id="catMissing" class="nchip${S.catMiss ? ' on' : ''}" aria-pressed="${!!S.catMiss}">Ukryj te, które mam</button></div>`;
