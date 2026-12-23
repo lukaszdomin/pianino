@@ -195,6 +195,8 @@ async def go_home(page):
     """Wraca do biblioteki (osobny ekran), jeśli jesteśmy na ekranie grania."""
     if await page.is_visible('#backBtn'):
         await page.click('#backBtn')
+    if await page.evaluate("homeTab") != 'lib':
+        await page.click('#homeTabs [data-tab=lib]')
 
 
 async def open_catalog(page):
@@ -215,9 +217,9 @@ COUNT_PX = """([r, g, b]) => {
     if (d[i + 3] > 200 && Math.abs(d[i] - r) < 12 && Math.abs(d[i + 1] - g) < 12 && Math.abs(d[i + 2] - b) < 12) n++;
   return n;
 }"""
-# paleta „Noc”: RIGHT / LEFT – prawa (pomarańczowa) / lewa (niebieska) ręka, NOW_R – aktualny pasek prawej ręki w wodospadzie,
+# paleta „Światło”: RIGHT / LEFT – prawa (koralowa) / lewa (niebieska) ręka, NOW_R – aktualny pasek prawej ręki w wodospadzie,
 # MISS – pomyłka (różowo-czerwona)
-RIGHT, LEFT, NOW_R, MISS = [255, 159, 28], [79, 163, 255], [255, 190, 92], [255, 92, 122]
+RIGHT, LEFT, NOW_R, MISS = [255, 122, 69], [58, 160, 255], [255, 176, 112], [255, 46, 116]
 
 
 async def tap_outside(page):
@@ -327,10 +329,76 @@ async def options_menu_tests(page, check):
     check(not await page.is_visible('#opts') and not await page.is_visible('#optsDim'), 'przycisk „×” zamyka panel')
 
 
+async def start_tests(page, check):
+    """Ekran startowy: karuzela okładek, wybór ręki, „Posłuchaj” i „Graj”; na końcu przechodzi do zakładki „Biblioteka”."""
+    check(await page.is_visible('#start') and not await page.is_visible('#home'), 'po otwarciu widać ekran startowy')
+    r = await page.evaluate("""() => ({cards: document.querySelectorAll('.fcard').length, title: document.querySelector('#hero h2').textContent,
+        painted: [...document.querySelectorAll('.fcard canvas')].every(c => c.width > 300)})""")
+    check(r['cards'] == 5 and r['painted'] and r['title'] == 'Wlazł kotek na płotek', 'karuzela: 5 okładek, pierwszy utwór na środku ' + str(r))
+    box = await page.locator('#flow').bounding_box()
+    cx, cy = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 60, cy); await page.mouse.move(cx - 150, cy); await page.mouse.up()
+    check(await page.text_content('#hero h2') == 'Panie Janie', 'przesunięcie palcem w lewo → następny utwór')
+    await page.wait_for_timeout(600)
+    await page.mouse.click(cx - box['height'] * 0.75, cy)
+    check(await page.text_content('#hero h2') == 'Wlazł kotek na płotek', 'stuknięcie w okładkę obok przenosi ją na środek')
+    seg = await page.eval_on_selector_all('#heroSeg button', 'e => e.map(b => b.textContent)')
+    check(seg == ['Posłuchaj', 'Ćwicz'], 'sama melodia: bez wyboru ręki ' + str(seg))
+    i = await page.evaluate("flow.items.findIndex(x => x.title.startsWith('Dla Elizy'))")
+    await page.evaluate(f'flowTo({i})')
+    seg = await page.eval_on_selector_all('#heroSeg button', 'e => e.map(b => b.textContent)')
+    check(seg == ['Posłuchaj', 'Prawa ręka', 'Lewa ręka', 'Obie ręce'], 'dwie ręce: wybór na ekranie startowym ' + str(seg))
+    await page.click('#heroSeg [data-v=L]')
+    await page.click('#heroPlay')
+    await page.wait_for_timeout(100)
+    r = await page.evaluate("({t: song.title.slice(0, 9), hand: practiceHand(), mode: S.mode, playing, home: document.body.classList.contains('home')})")
+    check(r == {'t': 'Dla Elizy', 'hand': 'L', 'mode': 'wait', 'playing': True, 'home': False}, '„Graj” otwiera utwór lewą ręką i startuje ' + str(r))
+    await page.click('#topl [data-hand=both]')
+    check(await page.evaluate("practiceHand()") == 'both', 'wybór ręki na ekranie grania')
+    await page.click('#backBtn')
+    check(await page.is_visible('#start') and 'Dla Elizy' in await page.text_content('#hero h2'), 'powrót na ekran startowy, ten sam utwór na środku')
+    await page.click('#heroSeg [data-v=demo]')
+    await page.click('#heroPlay')
+    await page.wait_for_timeout(300)
+    check(await page.evaluate("S.mode === 'demo' && playing && S.view === 'fall'"), '„Posłuchaj” od razu gra utwór w Pokazie')
+    await page.click('#backBtn')
+    check(await page.get_attribute('#heroSeg .on', 'data-v') == 'both', 'po Pokazie znowu domyślnie ćwiczenie')
+    await page.click('#heroPlay')
+    await page.wait_for_timeout(50)
+    check(await page.evaluate("S.mode") == 'wait', 'po „Posłuchaj” wraca poprzedni tryb ćwiczenia')
+    await page.click('#backBtn')
+    await page.evaluate("S.last = null; saveS()")
+    await page.click('#homeTabs [data-tab=lib]')
+    check(await page.is_visible('#home') and not await page.is_visible('#start'), 'zakładka „Biblioteka”')
+
+
+async def view3d_tests(page, check):
+    """Wodospad 3D: nuta do zagrania stoi nad swoim klawiszem, przełącznik 3D/2D zapamiętany, iskry gasną."""
+    await page.wait_for_timeout(300)
+    n0 = (await page.evaluate('steps[stepIdx].notes'))[0]
+    probe = f"""(() => {{ const g = kGeom.get({n0}), cv = document.querySelector('#viewCv'), c = cv.getContext('2d');
+        const at = x => c.getImageData(Math.round(x * cv.width), cv.height - 14, 1, 1).data; const a = at(g.l + g.w * 0.25), b = at(g.l + g.w * 3.5);
+        return {{on: a[0] + a[1] + a[2], off: b[0] + b[1] + b[2]}}; }})()"""
+    r = await page.evaluate(probe)
+    check(r['on'] > 550 and r['off'] < 350, '3D: jasna nuta stoi nad właściwym klawiszem ' + str(r))
+    ov = await page.evaluate("document.querySelector('#view').getBoundingClientRect().top <= 1 && document.querySelector('#kbd').getBoundingClientRect().bottom <= innerHeight + 1")
+    check(ov, '3D: scena sięga pod nagłówek, klawiatura mieści się na ekranie')
+    await page.click('#topl [data-dim="2"]')
+    check(await page.evaluate("!S.fall3d && !document.body.classList.contains('d3') && JSON.parse(localStorage.getItem('sk_settings')).fall3d === false"), 'przełącznik 2D (zapamiętany)')
+    await page.click('#topl [data-dim="3"]')
+    check(await page.evaluate("S.fall3d && document.body.classList.contains('d3')"), 'przełącznik z powrotem na 3D')
+    await page.evaluate(f"spark({n0})")
+    await page.wait_for_timeout(1800)
+    check(await page.evaluate("sparks.length") == 0, '3D: iskry gasną same')
+
+
 async def view_tests(page, check):
     """Widok nut nad klawiaturą: pięciolinia, wodospad, wyłączony. Oda do radości gra, krok 2, Cis4 wciśnięte jako pomyłka."""
     px = lambda col: page.evaluate(COUNT_PX, col)
-    check(await page.evaluate("S.view") == 'staff' and await page.is_visible('#viewCv'), 'domyślnie widać pięciolinię')
+    check(await page.evaluate("S.view === 'fall' && S.fall3d && document.body.classList.contains('d3')") and await page.is_visible('#viewCv'), 'domyślnie wodospad 3D')
+    await view3d_tests(page, check)
+    await opt(page, '#viewSeg [data-view=staff]')
+    await tap_outside(page)
     check(await page.evaluate("document.querySelector('#viewCv').width > 0"), 'pięciolinia ma rozmiar')
     await page.wait_for_timeout(300)
     check(await px(RIGHT) > 30, 'pięciolinia: aktualna nuta w kolorze prawej ręki (pomarańczowa)')
@@ -346,6 +414,7 @@ async def view_tests(page, check):
     check(await page.evaluate('vw.pos') == pos_before + 1, 'po trafieniu pięciolinia przesuwa się o krok')
 
     await opt(page, '#viewSeg >> text=Wodospad')
+    await page.click('#dimOpt [data-dim="2"]')
     await page.wait_for_timeout(200)
     check(await page.evaluate("JSON.parse(localStorage.getItem('sk_settings')).view") == 'fall', 'wybór widoku zapamiętany')
     check(await page.evaluate("document.querySelector('#view').className") == 'fall', 'wodospad włączony')
@@ -361,7 +430,7 @@ async def view_tests(page, check):
     n0 = (await page.evaluate('steps[stepIdx].notes'))[0]
     check(await page.evaluate(f"""(() => {{ const g = kGeom.get({n0}), cv = document.querySelector('#viewCv');
         const x = Math.round((g.l + g.w / 2) * cv.width), d = cv.getContext('2d').getImageData(x, cv.height - 12, 1, 1).data;
-        return d[0] > 240 && d[1] > 165 && d[1] < 215 && d[2] < 140; }})()"""), 'wodospad: pasek stoi nad właściwym klawiszem')
+        return d[0] > 240 && d[1] > 150 && d[1] < 200 && d[2] < 140; }})()"""), 'wodospad: pasek stoi nad właściwym klawiszem')
     await page.evaluate('__in.fire([0x90,37,90])')
     await page.wait_for_timeout(50)
     check(await px(MISS) > 10, 'wodospad: pomyłka zaznaczona na dole toru')
@@ -802,7 +871,9 @@ async def library_tests(page, check):
 async def library_view_tests(page, check):
     """Lista / kafelki, układ według wykonawców i tytułów, pasek liter, ulubione."""
     # widok: domyślnie lista (wąskie wiersze), przełącznik na kafelki i z powrotem
-    check(await page.evaluate("document.querySelector('#lib').classList.contains('list')"), 'domyślnie widok „Lista”')
+    check(not await page.evaluate("document.querySelector('#lib').classList.contains('list')"), 'domyślnie okładki (kafelki)')
+    await page.click('#libViewSeg button[data-view=list]')
+    check(await page.evaluate("document.querySelector('#lib').classList.contains('list')"), 'po przełączeniu widok „Lista”')
     hl = await page.evaluate("document.querySelector('#lib .song').getBoundingClientRect().height")
     vis = await page.evaluate("""() => { const sc = document.querySelector('#home').getBoundingClientRect();
         return [...document.querySelectorAll('#lib .song')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= sc.top && b.bottom <= sc.bottom; }).length; }""")
@@ -908,6 +979,7 @@ async def storage_tests(page, check):
                         base64.b64encode(TINY_MIDI).decode())
     await page.reload()
     await page.wait_for_function("!JSON.parse(localStorage.getItem('sk_songs'))[0].b64", timeout=5000)
+    await go_home(page)
     check(await page.evaluate("idbGet('song:ustary').then(t => !!t)"), 'stary zapis: plik przeniesiony z listy do IndexedDB')
     check('Stary zapis' in await page.text_content('#lib'), 'stary zapis: utwór dalej w bibliotece')
 
@@ -923,6 +995,7 @@ async def storage_tests(page, check):
     check('"b64"' not in lst and len(lst) < 20000, 'lista w localStorage bez plików (%d znaków)' % len(lst))
     await page.reload()
     await page.wait_for_timeout(500)
+    await go_home(page)
     cards = await page.eval_on_selector_all('#lib .song.user', 'els => els.length')
     check(cards == 14, 'po ponownym otwarciu są wszystkie pobrane utwory (%d z 14)' % cards)
     await page.click('#lib .song.user >> text=Duży 3')
@@ -932,6 +1005,7 @@ async def storage_tests(page, check):
     # plik zniknął z IndexedDB (lista została) → pobrany znowu z zapisanego adresu
     await page.evaluate("idbDel(SONG_KEY(userSongs.find(u => u.title === 'Do odzyskania').id))")
     await page.reload()
+    await go_home(page)
     await until("idbGet(SONG_KEY(userSongs.find(u => u.title === 'Do odzyskania').id)).then(Boolean)")
     check(hits['n'] == 1, 'brakujący plik pobrany znowu (zapytań: %d)' % hits['n'])
     await page.click('#lib .song.user >> text=Do odzyskania')
@@ -988,11 +1062,13 @@ async def main():
               'start: ekran biblioteki (bez klawiatury)')
         lib = await page.eval_on_selector_all('#lib .song.builtin', 'els => els.map(e => e.querySelector(".tt").textContent + "|" + e.querySelector(".lvl").textContent)')
         check('Wlazł kotek na płotek|Łatwe' in lib and 'Dla Elizy – początek|Średnie' in lib, 'wbudowane utwory mają poziom ' + str(lib))
-        check(await page.eval_on_selector_all('#lib .song.builtin .roll rect', 'e => e.length') > 30, 'karty mają miniaturę melodii')
-        check(not await page.is_visible('#resume'), 'bez historii nie ma kafelka „Graj dalej”')
+        await start_tests(page, check)
+        await page.wait_for_timeout(200)
+        check(await page.evaluate("""[...document.querySelectorAll('#lib .song.builtin .cov')].filter(c => c.width > 100 &&
+              c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3).some(v => v > 30)).length""") == 6, 'karty mają namalowaną okładkę')
 
         # Tryb „Czekaj na mnie”: Oda do radości zaczyna się od E4 (MIDI 64 -> światło 43)
-        await page.click('text=Oda do radości – Beethoven')
+        await page.click('#lib >> text=Oda do radości – Beethoven')
         check(not await page.evaluate("document.body.classList.contains('home')") and await page.is_visible('#kbd')
               and await page.is_visible('#backBtn') and not await page.is_visible('#home'), 'stuknięcie w kartę otwiera ekran grania')
         await page.click('#playBtn')
@@ -1012,17 +1088,21 @@ async def main():
         await options_menu_tests(page, check)
 
         # Powrót do biblioteki: zapamiętane miejsce i „Graj dalej”
+        await page.evaluate('stepIdx = 5; refreshView()')
         step = await page.evaluate('stepIdx')
         await page.click('#backBtn')
         check(await page.evaluate("document.body.classList.contains('home')") and await page.evaluate('!playing'), '„Biblioteka” wraca do listy i zatrzymuje granie')
-        check(await page.is_visible('#resume') and 'Oda do radości' in await page.text_content('#resume'), 'kafelek „Graj dalej” z ostatnim utworem')
-        await page.click('#resumeBtn')
-        check(await page.evaluate('song.title') == 'Oda do radości – Beethoven' and await page.evaluate('stepIdx') == step,
-              '„Graj dalej” wraca do tego samego kroku (%s)' % step)
+        await page.click('#homeTabs [data-tab=start]')
+        check('Oda do radości' in await page.text_content('#hero h2') and 'krok %d z' % (step + 1) in await page.text_content('#hero') and
+              await page.text_content('#heroPlay') == 'Graj dalej', 'start: na środku ostatni utwór, postęp i „Graj dalej”')
+        await page.click('#heroPlay')
+        await page.wait_for_timeout(100)
+        check(await page.evaluate('song.title') == 'Oda do radości – Beethoven' and await page.evaluate('stepIdx') == step and await page.evaluate('playing'),
+              '„Graj dalej” wraca do tego samego kroku i od razu startuje (%s)' % step)
         await go_home(page)
 
         # Cały utwór na dwie ręce (akordy)
-        await page.click('text=Gama C-dur (obie ręce)')
+        await page.click('#lib >> text=Gama C-dur (obie ręce)')
         await page.click('#playBtn')
         keys = await page.evaluate("""() => ({lh: [...document.querySelectorAll('.key.lit.lh')].map(e => +e.dataset.n),
             rh: [...document.querySelectorAll('.key.lit:not(.lh)')].map(e => +e.dataset.n), felt: document.querySelectorAll('#felt i.lh').length})""")
